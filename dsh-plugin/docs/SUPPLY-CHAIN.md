@@ -106,6 +106,11 @@ macos-amd64 1.72 MB, macos-arm64 1.60 MB, linux-amd64 1.70 MB, linux-arm64 1.56 
 tarball is 9.39 MB compressed / 22.58 MB unpacked (52 entries), so the six lite
 tarballs are not the same bytes as one all-platform tarball.
 
+**Published 1.9.9 note:** the GitHub Release / npm tarball was built by CI with
+Go 1.24 and measures 7.79 MB compressed / 18.98 MB unpacked (same 52 entries and
+six binaries). The larger 9.39 / 22.58 MB figure above is the local Go 1.27
+build; the toolchain, not the file list, accounts for the difference.
+
 **Not done yet (needs a decision):** splitting the npm package itself into a
 meta-package plus six `@twinsearth/ai-prison-cli-<platform>` optional
 dependencies (the esbuild/swc pattern). That would cut a normal `npm install`

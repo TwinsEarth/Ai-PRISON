@@ -136,7 +136,9 @@ func TestVersionsRangeFilter(t *testing.T) {
 }
 
 func TestVersionsJSONPayload(t *testing.T) {
-	code, stdout, stderr := captureCLI(t, func() int { return runCLI([]string{"versions", "--format", "json", "--from", "1.9.7", "--to", "1.9.9"}) })
+	code, stdout, stderr := captureCLI(t, func() int {
+		return runCLI([]string{"versions", "--format", "json", "--from", "1.9.7", "--to", "1.9.9"})
+	})
 	if code != 0 {
 		t.Fatalf("exit %d stderr=%s", code, stderr)
 	}
