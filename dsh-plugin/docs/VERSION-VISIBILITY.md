@@ -1,6 +1,6 @@
 # AI Prison version visibility
 
-Range **1.9.2 → 1.9.8** · 7 release(s) · 51 audience-visible change(s) · audience `all`.
+Range **1.9.2 → 1.9.9** · 8 release(s) · 52 audience-visible change(s) · audience `all`.
 
 | Version | Date | User | Ops | Dev | Changes | Headline |
 |---|---|---:|---:|---:|---:|---|
@@ -11,7 +11,8 @@ Range **1.9.2 → 1.9.8** · 7 release(s) · 51 audience-visible change(s) · au
 | `1.9.6` | 2026-11-27 | 1 | 0 | 3 | 3 | 席位宪章显式修订 |
 | `1.9.7` | 2026-11-28 | 0 | 1 | 4 | 4 | 可失败的质量门禁 |
 | `1.9.8` | 2026-11-29 | 3 | 1 | 3 | 5 | 版本可见性：改了什么，谁能感知 |
-| **total** | | **11** | **15** | **25** | | |
+| `1.9.9` | 2026-11-29 | 1 | 0 | 0 | 1 | 版本可见性归位与版本号跳转 |
+| **total** | | **12** | **15** | **25** | | |
 
 ## 1.9.2 — 数据安全与平台真相
 
@@ -86,4 +87,10 @@ _2026-11-29_
 - `added` **panel** — 面板新增「版本可见性」卡片：可见性矩阵 + 最近版本变化，可切换受众 _(user)_
 - `added` **api** — 只读路由 /api/ai-prison/versions，服务端 30 秒缓存 _(dev)_
 - `added` **docs** — docs/VERSION-VISIBILITY.md 与 README / DETAIL 的可见性说明 _(dev)_
+
+## 1.9.9 — 版本可见性归位与版本号跳转
+
+_2026-11-29_
+
+- `changed` **panel** — 版本可见性卡片移到面板末尾；点击右上角版本号平滑跳转到该卡片 _(user)_
 

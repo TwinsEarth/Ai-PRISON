@@ -15,7 +15,8 @@ It answers five questions without writing anything:
    the pause/freeze controls and the pending-boot boundary.
 5. **What changed, and who can see it?** The version-visibility card renders the
    same release history as `aiprison versions`: per-release counts for user,
-   ops and dev, then every change with its audience, filterable in place.
+   ops and dev, then every change with its audience, filterable in place. The
+   card sits at the end of the panel; the top-right version badge jumps to it.
 
 The panel never repairs, resets or writes the ledger. Destructive operations
 remain explicit tool calls (`demo`, `drill`, `repair-tail`) and require

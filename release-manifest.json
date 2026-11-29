@@ -1,10 +1,10 @@
 {
   "package": "@twinsearth/ai-prison-dsh-plugin",
-  "version": "1.9.8",
+  "version": "1.9.9",
   "cliVersion": "1.0.9",
   "releaseDate": "2026-11-29",
-  "buildTime": "2026-11-29T02:00:00Z",
-  "publishTimestamp": 1795924800,
-  "sourceSnapshot": "cumulative-v1.9.8",
-  "notes": "Version visibility: aiprison versions, the ai_prison_versions tool, GET /api/ai-prison/versions and the panel Version visibility card."
+  "buildTime": "2026-11-29T15:52:00Z",
+  "publishTimestamp": 1795967465,
+  "sourceSnapshot": "cumulative-v1.9.9",
+  "notes": "Version visibility card moved to the end of the panel; the top-right version badge smooth-scrolls to it."
 }

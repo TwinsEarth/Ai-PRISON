@@ -54,6 +54,7 @@ window.__ModuleLoader__.load({
         'meta.updated': 'Updated {time}',
         'meta.readonly': 'Read-only view: the panel never writes by itself; only the buttons above do.',
         'versions.title': 'Version visibility',
+        'versions.jump': 'Jump to version visibility',
         'versions.range': '{from} → {to} · {releases} releases · {changes} audience-visible changes',
         'versions.version': 'Version',
         'versions.headline': 'Headline',
@@ -171,6 +172,7 @@ window.__ModuleLoader__.load({
         'meta.updated': '更新于 {time}',
         'meta.readonly': '只读视图：面板不会自行写入账本，只有上方按钮会写入。',
         'versions.title': '版本可见性',
+        'versions.jump': '跳转到版本可见性',
         'versions.range': '{from} → {to} · {releases} 个版本 · {changes} 条受众可见变更',
         'versions.version': '版本',
         'versions.headline': '主题',
@@ -385,6 +387,24 @@ window.__ModuleLoader__.load({
       const palette = { ok: C.ok.color, info: '#2563eb', warn: '#b45309', error: C.error.color }
       const color = palette[tone] || C.muted.color
       return h('span', { style: C.pill }, h('span', { style: { ...C.dot, background: color } }), h('span', null, text))
+    }
+
+    /** The version badge doubles as the anchor to the version-visibility card. */
+    function VersionPill({ tone, text, onClick }) {
+      const palette = { ok: C.ok.color, error: C.error.color }
+      return h(
+        'button',
+        {
+          type: 'button',
+          style: { ...C.pill, cursor: 'pointer', background: 'transparent', color: 'inherit', fontFamily: 'inherit', textAlign: 'left' },
+          onClick,
+          title: t('versions.jump'),
+          'aria-label': t('versions.jump'),
+          'aria-controls': 'ai-prison-versions',
+        },
+        h('span', { style: { ...C.dot, background: palette[tone] || C.muted.color } }),
+        h('span', null, text),
+      )
     }
 
     function fetchStatus(signal) {
@@ -725,12 +745,12 @@ window.__ModuleLoader__.load({
     }
 
     /** Version visibility: the same report `aiprison versions` prints, filtered in place. */
-    function VersionsCard({ report }) {
+    function VersionsCard({ report, sectionRef }) {
       const [audience, setAudience] = React.useState('all')
       if (!report) {
         return h(
           'section',
-          { style: C.card },
+          { ref: sectionRef, id: 'ai-prison-versions', style: C.card },
           h('div', { style: C.cardHead }, t('versions.title')),
           h('p', { style: { ...C.muted, margin: 0, fontSize: 12 } }, t('versions.empty')),
         )
@@ -753,7 +773,7 @@ window.__ModuleLoader__.load({
       const empty = releases.every((release) => (release.changes || []).filter(visible).length === 0)
       return h(
         'section',
-        { style: C.card },
+        { ref: sectionRef, id: 'ai-prison-versions', style: C.card },
         h(
           'div',
           { style: { ...C.cardHead, display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' } },
@@ -938,6 +958,18 @@ window.__ModuleLoader__.load({
       const statusInFlight = React.useRef(false)
       const watchdogAbort = React.useRef(null)
       const watchdogInFlight = React.useRef(false)
+      const pageRef = React.useRef(null)
+      const versionsRef = React.useRef(null)
+
+      /** Bring the version card into view inside the panel's own scroll container. */
+      const scrollToVersions = React.useCallback(() => {
+        const page = pageRef.current
+        const section = versionsRef.current
+        if (!page || !section) return
+        const top = section.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop - 8
+        if (typeof page.scrollTo === 'function') page.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+        else page.scrollTop = Math.max(0, top)
+      }, [])
 
       const load = React.useCallback(() => {
         // A slow verify can exceed the 20s cadence; skip instead of stacking requests.
@@ -1036,13 +1068,13 @@ window.__ModuleLoader__.load({
 
       return h(
         'div',
-        { style: C.page },
+        { ref: pageRef, style: C.page },
         h(
           'div',
           { style: C.header },
           h('span', { style: { display: 'inline-flex' } }, h(PrisonIcon, { size: 26, active: true })),
           h('div', { style: { minWidth: 0 } }, h('h1', { style: C.title }, t('page.title')), h('p', { style: C.sub }, t('page.subtitle'))),
-          h(Pill, { tone: cli && cli.found ? 'ok' : 'error', text: pillText }),
+          h(VersionPill, { tone: cli && cli.found ? 'ok' : 'error', text: pillText, onClick: scrollToVersions }),
           h('button', { type: 'button', style: C.btn, onClick: load, disabled: loading }, loading ? t('action.loading') : t('action.refresh')),
         ),
         error
@@ -1055,7 +1087,6 @@ window.__ModuleLoader__.load({
             )
           : null,
         h(MatrixCard, { levels: data?.levels }),
-        h(VersionsCard, { report: versions }),
         h(LedgerCard, {
           ledger: data?.ledger,
           cliFound: Boolean(cli && cli.found),
@@ -1066,6 +1097,7 @@ window.__ModuleLoader__.load({
         h(MemoryCard, { watchdog }),
         h(PrisonCard, { watchdog }),
         h(EnforceCard, { watchdog, refresh: refreshWatchdog }),
+        h(VersionsCard, { report: versions, sectionRef: versionsRef }),
         h(
           'p',
           { style: { ...C.muted, fontSize: 12, margin: '2px 0 0', display: 'flex', gap: 12, flexWrap: 'wrap' } },

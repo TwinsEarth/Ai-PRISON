@@ -102,3 +102,16 @@ test('the client bundle reads the status API and posts the ledger actions', asyn
   assert.doesNotMatch(source, /document\.body\.appendChild/)
   assert.doesNotMatch(source, /<script/)
 })
+
+test('the version badge jumps to a card rendered after the operational cards', async () => {
+  const source = (await import('node:fs')).readFileSync(clientFile, 'utf8')
+  assert.match(source, /function VersionPill/, 'the version badge is a button')
+  assert.match(source, /'aria-controls': 'ai-prison-versions'/)
+  assert.match(source, /scrollToVersions/)
+  assert.match(source, /page\.scrollTo\(\{ top: Math\.max\(0, top\), behavior: 'smooth' \}\)/)
+  assert.match(source, /sectionRef: versionsRef/)
+  const versions = source.indexOf('h(VersionsCard')
+  const enforce = source.indexOf('h(EnforceCard')
+  assert.ok(versions > 0 && enforce > 0, 'both cards are rendered')
+  assert.ok(versions > enforce, 'the version card is rendered after the enforcement card')
+})

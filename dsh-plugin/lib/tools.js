@@ -212,7 +212,7 @@ export async function installTools({ ctx, config = {}, logger } = {}) {
         },
         to: {
           type: 'string',
-          description: 'Newest release to include, e.g. 1.9.8. Default: the current release.',
+          description: 'Newest release to include, e.g. 1.9.9. Default: the current release.',
         },
         audience: {
           type: 'string',

@@ -1,17 +1,20 @@
-# AI Prison DSH plugin v1.9.8
+# AI Prison DSH plugin v1.9.9
 
-**Summary**: Version visibility — what changed in every release, and who can see it
+**Summary**: Version visibility moves to the end of the panel, and the version badge jumps to it
 
-**Backfill note**: the exact v1.9.8 source snapshot was not retained as a
-separate historical build. This package is built from the cumulative v1.9.8
-source tree with the v1.9.8 metadata and tag stamped into the bundled CLI; the
-runtime therefore contains all fixes documented through v1.9.8. This is recorded
-so the artifact is not mistaken for a byte-exact historical source build.
+The **Version visibility** card no longer opens the panel's content flow. It is
+rendered last, after the L0–L5 matrix, the audit-chain state, the memory
+watchdog, the plugin prison and the enforcement controls, so the first screen
+stays on the operational state.
 
-`aiprison versions` now compiles the 1.9.2 → 1.9.8 history into the CLI and
-renders it as a version × audience matrix (text, JSON, Markdown, standalone
-HTML). The same report is available as the tenth DSH tool
-`ai_prison_versions`, over `GET /api/ai-prison/versions`, and as a panel card.
+The top-right version badge (`AI Prison v1.9.9`) is now a button: clicking it
+smooth-scrolls the panel to the version card. The control carries
+`aria-controls="ai-prison-versions"` and a localized `aria-label`, so keyboard
+and screen-reader users get the same jump.
+
+The bundled `aiprison versions` history gains the 1.9.9 row: 8 releases and 52
+audience-visible changes (user 12 / ops 15 / dev 25). The CLI stays on the 1.0.9
+line; the build commit stamp is `dsh-plugin-v1.9.9`.
 
 See `dsh-plugin/CHANGELOG.md` for the user-visible changes assigned to this
 release.

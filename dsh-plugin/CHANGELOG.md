@@ -2,6 +2,27 @@
 
 All notable changes to `@twinsearth/ai-prison-dsh-plugin` are recorded here.
 
+## [1.9.9] — 2026-11-29
+
+### Changed — version visibility placement
+
+- The panel renders the **Version visibility** card last, after the L0–L5
+  matrix, ledger, memory, plugin-prison and enforcement cards. The first screen
+  stays on the operational state instead of opening with release history.
+- The top-right version badge is now a button. Clicking it smooth-scrolls the
+  panel to the version-visibility card; `aria-controls` and `aria-label` keep
+  the action available to keyboard and screen-reader users.
+- `aiprison versions` adds the 1.9.9 row: 8 releases and 52 audience-visible
+  changes (user 12 / ops 15 / dev 25).
+
+### Verification
+
+- `go vet -work ./...` and `go test -work ./...` PASS across 15 packages.
+- Plugin suite 178/178 PASS; coverage 85.72% lines / 79.45% branches / 84.30%
+  functions.
+- `release-check` 11/11; `npm pack` ships 52 files, 9.39 MB compressed /
+  22.58 MB unpacked.
+
 ## [1.9.8] — 2026-11-29
 
 ### Added — version visibility

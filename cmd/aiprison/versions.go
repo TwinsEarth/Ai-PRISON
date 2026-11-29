@@ -135,6 +135,14 @@ var versionVisibility = []visibilityRelease{
 			{Kind: "added", Area: "docs", Title: "docs/VERSION-VISIBILITY.md 与 README / DETAIL 的可见性说明", Audiences: []string{audienceDev}},
 		},
 	},
+	{
+		Version:  "1.9.9",
+		Date:     "2026-11-29",
+		Headline: "版本可见性归位与版本号跳转",
+		Changes: []visibilityChange{
+			{Kind: "changed", Area: "panel", Title: "版本可见性卡片移到面板末尾；点击右上角版本号平滑跳转到该卡片", Audiences: []string{audienceUser}},
+		},
+	},
 }
 
 type semver struct{ major, minor, patch int }

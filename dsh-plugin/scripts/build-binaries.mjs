@@ -56,13 +56,23 @@ function buildTime() {
   return new Date().toISOString().replace(/\.\d+Z$/, 'Z')
 }
 
+/**
+ * A tag-triggered workflow exposes the tag as GITHUB_REF_NAME. Prefer it over
+ * the short SHA so the bundled CLI carries the release identity without
+ * duplicating the tag in workflow YAML.
+ */
+function releaseRef() {
+  if (process.env.GITHUB_REF_TYPE !== 'tag') return ''
+  return String(process.env.GITHUB_REF_NAME || '').trim()
+}
+
 function main() {
   if (!existsSync(path.join(repoRoot, 'cmd', 'aiprison'))) {
     console.error(`找不到 Go CLI 源码：${path.join(repoRoot, 'cmd', 'aiprison')}`)
     process.exit(1)
   }
   const version = process.env.AIPRISON_VERSION || toolVersion()
-  const commit = process.env.AIPRISON_COMMIT || git('rev-parse', '--short', 'HEAD') || 'unknown'
+  const commit = process.env.AIPRISON_COMMIT || releaseRef() || git('rev-parse', '--short', 'HEAD') || 'unknown'
   const built = process.env.AIPRISON_BUILD_TIME || buildTime()
   const ldflags = `-s -w -X main.version=${version} -X main.commit=${commit} -X main.buildTime=${built}`
 

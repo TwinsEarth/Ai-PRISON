@@ -186,10 +186,12 @@ go run ./cmd/aiprison drill
 go run ./examples/basic
 ```
 
-Current releases: DSH plugin **1.9.8** (tag `dsh-plugin-v1.9.8`, npm
+Current releases: DSH plugin **1.9.9** (tag `dsh-plugin-v1.9.9`, npm
 `@twinsearth/ai-prison-dsh-plugin`) and the bundled CLI **v1.0.9** (tag
-`v1.0.9`). 1.9.8 adds version visibility — `aiprison versions` renders what
-every release from 1.9.2 changed, tagged by the audience that can perceive it
+`v1.0.9`). 1.9.9 moves the panel's version-visibility card to the end and makes
+the top-right version badge jump to it; 1.9.8 added the underlying release
+history, where `aiprison versions` renders what every release from 1.9.2
+changed, tagged by the audience that can perceive it
 (`--format text|json|markdown|html`). The standalone `@twinsearth/aiprison` npm
 package is the legacy CLI channel — install the DSH plugin instead.
 

@@ -100,9 +100,9 @@ manifest. They are meant for offline/air-gapped machines:
 npm install ./twinsearth-ai-prison-dsh-plugin-<version>-windows-amd64.tgz
 ```
 
-Measured with 1.9.8: windows-amd64 1.68 MB, windows-arm64 1.52 MB,
-macos-amd64 1.64 MB, macos-arm64 1.53 MB, linux-amd64 1.62 MB, linux-arm64 1.48 MB
-(six lite tarballs total about 9.4 MB compressed). The 1.9.8 all-platform npm
+Measured with 1.9.9: windows-amd64 1.76 MB, windows-arm64 1.59 MB,
+macos-amd64 1.72 MB, macos-arm64 1.60 MB, linux-amd64 1.70 MB, linux-arm64 1.56 MB
+(six lite tarballs total about 9.9 MB compressed). The 1.9.9 all-platform npm
 tarball is 9.39 MB compressed / 22.58 MB unpacked (52 entries), so the six lite
 tarballs are not the same bytes as one all-platform tarball.
 

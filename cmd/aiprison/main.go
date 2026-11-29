@@ -407,7 +407,7 @@ func parseArgs(argv []string) (options, []string, bool) {
 		case "--to":
 			v, ok := value()
 			if !ok {
-				return fail("flag --to requires a version such as 1.9.8")
+				return fail("flag --to requires a version such as 1.9.9")
 			}
 			o.toVersion = v
 		case "--audience":
