@@ -45,7 +45,7 @@ func TestLeak_FullDemoSystemLifecycle(t *testing.T) {
 	const tolerance = 4
 
 	runOne := func() {
-		dir := t.TempDir()
+		dir := tempDir(t)
 		fs, err := store.NewFileStore(dir, store.Options{Clock: prison.DefaultClock})
 		if err != nil {
 			t.Fatalf("open FileStore: %v", err)
@@ -108,7 +108,7 @@ func TestLeak_FullDemoSystemLifecycle(t *testing.T) {
 // open/write/Sync/Close cycles and asserts (a) the ledger reopens cleanly and
 // (b) no *.tmp files survive a normal close.
 func TestLeak_FileStoreOpenWriteCloseCycles(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 
 	for i := 0; i < 5; i++ {
 		fs, err := store.NewFileStore(dir, store.Options{Clock: prison.DefaultClock})

@@ -213,25 +213,25 @@ func NewSystem(cfg Config) *System {
 		CharterReason: cfg.CharterReason,
 	})
 
-		sys := &System{
-			Chain:           chain,
-			Book:            book,
-			Set:             set,
-			Resource:        resEngine,
-			ResBackend:      resBackend,
-			ResSnaps:        resSnaps,
-			Gradient:        gradient,
-			Iso:             isoCtrl,
-			Identity:        idSvc,
-			Topology:        topo,
-			Migration:       migSvc,
-			Capability:      capSvc,
-			Gov:             govSvc,
-			clock:           clock,
-			state:           newSysState(),
-			recorder:        rec,
-			cfg:             cfg,
-		}
+	sys := &System{
+		Chain:      chain,
+		Book:       book,
+		Set:        set,
+		Resource:   resEngine,
+		ResBackend: resBackend,
+		ResSnaps:   resSnaps,
+		Gradient:   gradient,
+		Iso:        isoCtrl,
+		Identity:   idSvc,
+		Topology:   topo,
+		Migration:  migSvc,
+		Capability: capSvc,
+		Gov:        govSvc,
+		clock:      clock,
+		state:      newSysState(),
+		recorder:   rec,
+		cfg:        cfg,
+	}
 	// Behaviour monitor: freeze mid-anomaly, record the ordinal it fired at.
 	monSink := isolation.EventSink(chainSink{chain: chain})
 	if rec != nil {

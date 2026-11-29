@@ -77,6 +77,17 @@ export function resetRunThrottle() {
   lastRunAt = 0
 }
 
+/**
+ * The release history only changes when the packaged CLI changes, so the
+ * versions route caches its answer briefly instead of spawning a process on
+ * every panel poll.
+ */
+export const VERSIONS_TTL_MS = 30_000
+let versionsCache = { key: '', at: 0, payload: null }
+export function resetVersionsCache() {
+  versionsCache = { key: '', at: 0, payload: null }
+}
+
 function jsonResponse(payload, status = 200) {
   return Response.json(payload, { status, headers: { 'cache-control': 'no-store' } })
 }
@@ -210,6 +221,46 @@ export function registerApi({ ctx, config = {}, logger } = {}) {
         },
       },
       'ai-prison: run api',
+    )
+
+    registerRoute(
+      {
+        path: '/api/ai-prison/versions',
+        methods: ['GET'],
+        requestBody: 'buffered',
+        fetch: async () => {
+          try {
+            const resolved = resolveCli({ config })
+            if (!resolved.path) {
+              return jsonResponse({ ok: false, reason: 'cli-missing', error: resolved.missing }, 409)
+            }
+            const key = resolved.path
+            if (versionsCache.payload && versionsCache.key === key && Date.now() - versionsCache.at < VERSIONS_TTL_MS) {
+              return jsonResponse(versionsCache.payload)
+            }
+            const result = await runCli(['versions', '--format', 'json'], {
+              bin: resolved.path,
+              cwd: resolveSessionCwd(ctx) || process.cwd(),
+              timeoutMs: Number(config.timeoutMs) > 0 ? Number(config.timeoutMs) : 120_000,
+            })
+            if (!result.ok) {
+              return jsonResponse({ ok: false, error: result.stderr || 'versions failed', exitCode: result.exitCode }, 502)
+            }
+            let report
+            try {
+              report = JSON.parse(result.stdout)
+            } catch (error) {
+              return jsonResponse({ ok: false, error: `invalid versions JSON: ${String((error && error.message) || error)}` }, 502)
+            }
+            const payload = { ok: true, ...report }
+            versionsCache = { key, at: Date.now(), payload }
+            return jsonResponse(payload)
+          } catch (error) {
+            return jsonResponse({ ok: false, error: String((error && error.message) || error) }, 500)
+          }
+        },
+      },
+      'ai-prison: versions api',
     )
   })
   return true

@@ -199,12 +199,12 @@ func runIngestWatchdog(o options) {
 
 	stats := st.Stats()
 	out := struct {
-		OK       bool        `json:"ok"`
-		Source   string      `json:"source"`
-		Ingested int         `json:"ingested"`
-		Total    int         `json:"ingestedTotal"`
-		LastAt   string      `json:"lastIncidentAt,omitempty"`
-		Offset   int64       `json:"offset"`
+		OK       bool              `json:"ok"`
+		Source   string            `json:"source"`
+		Ingested int               `json:"ingested"`
+		Total    int               `json:"ingestedTotal"`
+		LastAt   string            `json:"lastIncidentAt,omitempty"`
+		Offset   int64             `json:"offset"`
 		Ledger   store.LedgerStats `json:"ledger"`
 	}{true, source, ingested, nextState.Count, lastAt, next, stats}
 	enc := json.NewEncoder(os.Stdout)
@@ -267,13 +267,13 @@ func runMetrics(o options) {
 	}
 
 	out := struct {
-		OK       bool              `json:"ok"`
-		DataDir  string            `json:"dataDir"`
-		Records  int               `json:"records"`
-		Segments int               `json:"diskSegments"`
-		Hot      map[string]any    `json:"hotWindow"`
-		Kinds    map[string]int    `json:"kinds"`
-		Watchdog map[string]any    `json:"watchdog"`
+		OK       bool           `json:"ok"`
+		DataDir  string         `json:"dataDir"`
+		Records  int            `json:"records"`
+		Segments int            `json:"diskSegments"`
+		Hot      map[string]any `json:"hotWindow"`
+		Kinds    map[string]int `json:"kinds"`
+		Watchdog map[string]any `json:"watchdog"`
 	}{
 		OK:       true,
 		DataDir:  o.dataDir,
@@ -287,12 +287,12 @@ func runMetrics(o options) {
 		},
 		Kinds: kinds,
 		Watchdog: map[string]any{
-			"source":       sourcePath,
-			"offset":       state.Offset,
-			"sourceSize":   sourceSize,
-			"pendingBytes": pending,
-			"ingested":     state.Count,
-			"lastAt":       state.LastAt,
+			"source":        sourcePath,
+			"offset":        state.Offset,
+			"sourceSize":    sourceSize,
+			"pendingBytes":  pending,
+			"ingested":      state.Count,
+			"lastAt":        state.LastAt,
 			"ledgerRecords": kinds[store.KindWatchdogIncident],
 		},
 	}

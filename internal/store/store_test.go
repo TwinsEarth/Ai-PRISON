@@ -45,7 +45,7 @@ func newStore(t *testing.T, bf backendFactory) (Store, string) {
 	if bf.name == "memory" {
 		return NewMemoryStore(), ""
 	}
-	dir := t.TempDir()
+	dir := tempDir(t)
 	s, err := NewFileStore(dir, bf.options)
 	if err != nil {
 		t.Fatalf("NewFileStore: %v", err)
@@ -195,7 +195,7 @@ func TestConcurrentAppendContiguous(t *testing.T) {
 }
 
 func TestReadonlyRejectsAppend(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	s, err := NewFileStore(dir, Options{SegmentSize: 2, SyncEveryAppend: true})
 	if err != nil {
 		t.Fatalf("open: %v", err)
@@ -222,7 +222,7 @@ func TestReadonlyRejectsAppend(t *testing.T) {
 }
 
 func TestReplayDir(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	s, err := NewFileStore(dir, Options{SegmentSize: 2})
 	if err != nil {
 		t.Fatalf("open: %v", err)

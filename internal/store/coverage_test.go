@@ -12,7 +12,7 @@ import (
 // TestAccessorsCovered exercises the small accessors that the conformance suite
 // does not otherwise call: FileStore.Path / Persisted and MemoryStore.Path.
 func TestAccessorsCovered(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	fs, err := NewFileStore(dir, Options{SyncEveryAppend: true})
 	if err != nil {
 		t.Fatalf("NewFileStore: %v", err)
@@ -83,11 +83,11 @@ func TestMarshalPayloadEdges(t *testing.T) {
 // complete line that parses.
 func TestRepairTornTailNoOpPaths(t *testing.T) {
 	// Empty dir: no segments, nothing to repair.
-	if n, f, err := RepairTornTail(t.TempDir()); err != nil || n != 0 || f != "" {
+	if n, f, err := RepairTornTail(tempDir(t)); err != nil || n != 0 || f != "" {
 		t.Errorf("RepairTornTail(empty) = %d, %q, %v; want 0,\"\",nil", n, f, err)
 	}
 
-	dir := t.TempDir()
+	dir := tempDir(t)
 	// A clean segment that ends with a newline: no torn tail.
 	clean := filepath.Join(dir, "seg-0000000000.log")
 	if err := os.WriteFile(clean, []byte("{\"seq\":0,\"hash\":\"x\"}\n"), 0o600); err != nil {
@@ -122,7 +122,7 @@ func TestAppendSyncHonorsCancelledContext(t *testing.T) {
 		t.Errorf("cancelled Append must not append; Len=%d", mem.Len())
 	}
 
-	dir := t.TempDir()
+	dir := tempDir(t)
 	fs, err := NewFileStore(dir, Options{SyncEveryAppend: true})
 	if err != nil {
 		t.Fatalf("NewFileStore: %v", err)

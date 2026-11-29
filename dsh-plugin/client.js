@@ -13,6 +13,7 @@ window.__ModuleLoader__.load({
     const RUN_URL = 'api/ai-prison/run'
     const WATCHDOG_URL = 'api/ai-prison/watchdog/status'
     const WATCHDOG_ACTION_URL = 'api/ai-prison/watchdog/action'
+    const VERSIONS_URL = 'api/ai-prison/versions'
 
     const DICTS = {
       en: {
@@ -52,6 +53,17 @@ window.__ModuleLoader__.load({
         'ledger.lastAction': 'Last action',
         'meta.updated': 'Updated {time}',
         'meta.readonly': 'Read-only view: the panel never writes by itself; only the buttons above do.',
+        'versions.title': 'Version visibility',
+        'versions.range': '{from} → {to} · {releases} releases · {changes} audience-visible changes',
+        'versions.version': 'Version',
+        'versions.headline': 'Headline',
+        'versions.changes': 'Changes',
+        'versions.all': 'All',
+        'versions.user': 'User',
+        'versions.ops': 'Ops',
+        'versions.dev': 'Dev',
+        'versions.empty': 'The release history is not available yet: the bundled CLI did not answer.',
+        'versions.none': 'No changes are visible to this audience in the selected range.',
         'watchdog.title': 'Memory watchdog',
         'watchdog.mode': 'Observe mode: records only, never closes plugins',
         'watchdog.modeEnforce': 'Enforce mode: over-limit operations are rolled back, closed or quarantined',
@@ -158,6 +170,17 @@ window.__ModuleLoader__.load({
         'ledger.lastAction': '最近操作',
         'meta.updated': '更新于 {time}',
         'meta.readonly': '只读视图：面板不会自行写入账本，只有上方按钮会写入。',
+        'versions.title': '版本可见性',
+        'versions.range': '{from} → {to} · {releases} 个版本 · {changes} 条受众可见变更',
+        'versions.version': '版本',
+        'versions.headline': '主题',
+        'versions.changes': '变更',
+        'versions.all': '全部',
+        'versions.user': '用户',
+        'versions.ops': '运维',
+        'versions.dev': '开发',
+        'versions.empty': '暂无法读取版本历史：捆绑 CLI 尚未响应。',
+        'versions.none': '当前受众在该区间内没有可见变更。',
         'watchdog.title': '内存看护',
         'watchdog.mode': '观察模式：只记录，不关闭插件',
         'watchdog.modeEnforce': '执行模式：超限操作会被回滚、关闭或隔离',
@@ -394,6 +417,18 @@ window.__ModuleLoader__.load({
     /** Read-only watchdog snapshot; a missing row (or 404) simply hides the cards. */
     function fetchWatchdog(signal) {
       return fetch(new URL(WATCHDOG_URL, document.baseURI), {
+        credentials: 'same-origin',
+        headers: { accept: 'application/json' },
+        signal,
+      }).then((response) => {
+        if (!response.ok) return null
+        return response.json().then((payload) => (payload && payload.ok ? payload : null))
+      })
+    }
+
+    /** Read-only release history; absent CLI simply hides the card. */
+    function fetchVersions(signal) {
+      return fetch(new URL(VERSIONS_URL, document.baseURI), {
         credentials: 'same-origin',
         headers: { accept: 'application/json' },
         signal,
@@ -689,6 +724,133 @@ window.__ModuleLoader__.load({
       )
     }
 
+    /** Version visibility: the same report `aiprison versions` prints, filtered in place. */
+    function VersionsCard({ report }) {
+      const [audience, setAudience] = React.useState('all')
+      if (!report) {
+        return h(
+          'section',
+          { style: C.card },
+          h('div', { style: C.cardHead }, t('versions.title')),
+          h('p', { style: { ...C.muted, margin: 0, fontSize: 12 } }, t('versions.empty')),
+        )
+      }
+      const tabs = [
+        { key: 'all', label: t('versions.all') },
+        { key: 'user', label: t('versions.user') },
+        { key: 'ops', label: t('versions.ops') },
+        { key: 'dev', label: t('versions.dev') },
+      ]
+      const visible = (change) => audience === 'all' || (change.audiences || []).includes(audience)
+      const rows = [...(report.matrix || [])].reverse()
+      const releases = [...(report.releases || [])].reverse()
+      const range = t('versions.range', {
+        from: report.from,
+        to: report.to,
+        releases: rows.length,
+        changes: report.changes,
+      })
+      const empty = releases.every((release) => (release.changes || []).filter(visible).length === 0)
+      return h(
+        'section',
+        { style: C.card },
+        h(
+          'div',
+          { style: { ...C.cardHead, display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' } },
+          t('versions.title'),
+          h('span', { style: { ...C.muted, fontSize: 11.5 } }, range),
+        ),
+        h(
+          'div',
+          { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 } },
+          tabs.map((tab) =>
+            h(
+              'button',
+              {
+                key: tab.key,
+                type: 'button',
+                style: {
+                  ...C.actionBtn,
+                  padding: '4px 10px',
+                  fontSize: 11.5,
+                  ...(audience === tab.key ? { borderColor: '#8b5cf6', color: '#8b5cf6' } : null),
+                },
+                onClick: () => setAudience(tab.key),
+              },
+              tab.label,
+            ),
+          ),
+        ),
+        h(
+          'table',
+          { style: { ...C.table, marginTop: 10 } },
+          h(
+            'thead',
+            null,
+            h(
+              'tr',
+              null,
+              h('th', { style: C.th }, t('versions.version')),
+              h('th', { style: C.th }, t('versions.user')),
+              h('th', { style: C.th }, t('versions.ops')),
+              h('th', { style: C.th }, t('versions.dev')),
+              h('th', { style: C.th }, t('versions.changes')),
+              h('th', { style: C.th }, t('versions.headline')),
+            ),
+          ),
+          h(
+            'tbody',
+            null,
+            rows.map((row) =>
+              h(
+                'tr',
+                { key: row.version },
+                h('td', { style: C.td }, h('span', { style: C.code }, row.version)),
+                h('td', { style: C.td }, String((row.visible && row.visible.user) || 0)),
+                h('td', { style: C.td }, String((row.visible && row.visible.ops) || 0)),
+                h('td', { style: C.td }, String((row.visible && row.visible.dev) || 0)),
+                h('td', { style: C.td }, String(row.changes || 0)),
+                h('td', { style: C.td }, row.headline || '—'),
+              ),
+            ),
+          ),
+        ),
+        releases.map((release) => {
+          const changes = (release.changes || []).filter(visible)
+          if (changes.length === 0) return null
+          return h(
+            'div',
+            { key: release.version, style: { marginTop: 12 } },
+            h(
+              'div',
+              { style: { display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' } },
+              h('span', { style: { ...C.code, fontSize: 12.5 } }, release.version),
+              h('span', { style: { fontSize: 12.5 } }, release.headline),
+              h('span', { style: { ...C.muted, fontSize: 11.5 } }, release.date),
+            ),
+            h(
+              'ul',
+              { style: { margin: '6px 0 0', paddingLeft: 18 } },
+              changes.map((change, index) =>
+                h(
+                  'li',
+                  { key: `${release.version}-${index}`, style: { fontSize: 12, marginTop: 4 } },
+                  h('span', { style: { ...C.code, marginRight: 6 } }, change.area),
+                  change.title,
+                  h(
+                    'span',
+                    { style: { marginLeft: 6 } },
+                    (change.audiences || []).map((name) => h('span', { key: name, style: C.chip }, name)),
+                  ),
+                ),
+              ),
+            ),
+          )
+        }),
+        empty ? h('p', { style: { ...C.muted, fontSize: 12, margin: '10px 0 0' } }, t('versions.none')) : null,
+      )
+    }
+
     function LedgerCard({ ledger, cliFound, busy, onAction, lastResult }) {
       const [pending, setPending] = React.useState(null)
       const exists = Boolean(ledger && ledger.exists)
@@ -771,6 +933,7 @@ window.__ModuleLoader__.load({
       const [busy, setBusy] = React.useState(null)
       const [lastResult, setLastResult] = React.useState(null)
       const [watchdog, setWatchdog] = React.useState(null)
+      const [versions, setVersions] = React.useState(null)
       const statusAbort = React.useRef(null)
       const statusInFlight = React.useRef(false)
       const watchdogAbort = React.useRef(null)
@@ -810,6 +973,15 @@ window.__ModuleLoader__.load({
           if (statusAbort.current) statusAbort.current.abort()
         }
       }, [load])
+
+      React.useEffect(() => {
+        // The release history only changes with the packaged CLI, so read it once.
+        const controller = new AbortController()
+        fetchVersions(controller.signal)
+          .then((payload) => setVersions(payload))
+          .catch(() => setVersions(null))
+        return () => controller.abort()
+      }, [])
 
       const refreshWatchdog = React.useCallback(() => {
         if (watchdogInFlight.current) return
@@ -883,6 +1055,7 @@ window.__ModuleLoader__.load({
             )
           : null,
         h(MatrixCard, { levels: data?.levels }),
+        h(VersionsCard, { report: versions }),
         h(LedgerCard, {
           ledger: data?.ledger,
           cliFound: Boolean(cli && cli.found),

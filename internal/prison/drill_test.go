@@ -128,7 +128,7 @@ func TestSegmentCountEmptyAndMissing(t *testing.T) {
 		t.Errorf("SegmentCount(missing dir) = %d, want 0", got)
 	}
 	// A populated temp dir with one synthetic segment file must report 1.
-	dir := t.TempDir()
+	dir := tempDir(t)
 	if err := os.WriteFile(filepath.Join(dir, "seg-0000000000.log"), []byte("{}\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}

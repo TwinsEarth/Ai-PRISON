@@ -8,7 +8,7 @@ import (
 
 // sysState owns every mutable runtime-side map of a System once it is built.
 //
-// CONCURRENCY CONTRACT
+// # CONCURRENCY CONTRACT
 //
 // The orchestrator's public methods (SeedAgent / RunScenario / Enforce / Appeal
 // / Rehabilitate / Finalize / Inspect) may be called from different goroutines
@@ -22,13 +22,13 @@ import (
 // This is the contract the DSH host loader and any future parallel driver rely
 // on; it is exercised by TestSystemConcurrentState under -race.
 type sysState struct {
-	mu       sync.RWMutex
-	frozen   map[domain.AgentID]int
-	status   map[domain.AgentID]domain.AgentStatus
-	rep      map[domain.AgentID]int
-	proj     map[domain.AgentID]*RestoredAgent
-	cases    int
-	verbs    int
+	mu     sync.RWMutex
+	frozen map[domain.AgentID]int
+	status map[domain.AgentID]domain.AgentStatus
+	rep    map[domain.AgentID]int
+	proj   map[domain.AgentID]*RestoredAgent
+	cases  int
+	verbs  int
 }
 
 func newSysState() *sysState {

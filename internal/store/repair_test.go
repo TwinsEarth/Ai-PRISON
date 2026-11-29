@@ -14,7 +14,7 @@ import (
 // the newline that terminates the last committed record, leaves no temp file
 // behind, and leaves the ledger immediately appendable.
 func TestRepairTornTailRestoresExactBytes(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	writeAndClose(t, dir, Options{}, 3, nil)
 
 	seg := filepath.Join(dir, "seg-0000000000.log")
@@ -87,7 +87,7 @@ func TestRepairTornTailRestoresExactBytes(t *testing.T) {
 // literal backslash-n inside a string value without introducing a real line
 // break), and still restores the pre-tear bytes exactly.
 func TestRepairTornTailLongerTail(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	writeAndClose(t, dir, Options{}, 2, nil)
 
 	seg := filepath.Join(dir, "seg-0000000000.log")
@@ -123,7 +123,7 @@ const tempSuffixPattern = ".tmp"
 // multi-segment ledgers: an integrity failure at seq N must name the segment
 // that actually contains N, not the first segment whose start is <= N.
 func TestIntegrityErrorNamesTheRightSegment(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 	writeAndClose(t, dir, Options{SegmentSize: 2}, 5, nil)
 
 	// seq 3 lives in seg-0000000002.log (segments start at 0, 2, 4).

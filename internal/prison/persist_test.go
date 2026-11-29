@@ -13,7 +13,7 @@ import (
 // second System re-opens the SAME data dir. The durable record must rebuild the
 // exact governance state, and the v1.0 invariants must survive the restart.
 //
-// Every path uses t.TempDir(); nothing writes into the repo.
+// Every path uses tempDir(t); nothing writes into the repo.
 
 func mustScenarioBoth(t *testing.T, sys *System) {
 	t.Helper()
@@ -29,7 +29,7 @@ func mustScenarioBoth(t *testing.T, sys *System) {
 // reopens the same dir and asserts the rebuilt InspectView matches the facts
 // the first process knew.
 func TestRestartRebuildsGovernanceState(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 
 	// --- process 1: write the ledger --------------------------------------
 	fs1, err := store.NewFileStore(dir, store.Options{Clock: DefaultClock})
@@ -130,7 +130,7 @@ func TestRestartRebuildsGovernanceState(t *testing.T) {
 // the same ledger (append-only, no rewrite): the chain verifies and the new
 // run does not duplicate already-recorded entries.
 func TestRestartThenAppendKeepsChain(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 
 	fs1, _ := store.NewFileStore(dir, store.Options{Clock: DefaultClock})
 	sys1 := NewSystem(Config{Store: fs1})
@@ -189,7 +189,7 @@ func TestMemoryVsFileProjectionEqual(t *testing.T) {
 	mv := mem.InspectView()
 
 	// file-backed + restart
-	dir := t.TempDir()
+	dir := tempDir(t)
 	fs, _ := store.NewFileStore(dir, store.Options{Clock: DefaultClock})
 	w := NewSystem(Config{Store: fs})
 	mustScenarioBoth(t, w)

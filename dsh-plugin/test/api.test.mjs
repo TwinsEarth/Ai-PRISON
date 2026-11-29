@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { registerApi, resetRunThrottle, resolveAllowedDataDir, resolveSessionCwd } from '../lib/api.js'
+import { registerApi, resetRunThrottle, resetVersionsCache, resolveAllowedDataDir, resolveSessionCwd } from '../lib/api.js'
 import { summarizeRun } from '../lib/status.js'
 
 function fakeCtx({ sessions, workingDirectory } = {}) {
@@ -113,10 +113,14 @@ test('the status and run routes answer 403 before touching the CLI for a foreign
     },
   }
   registerApi({ ctx, config: {}, logger: { warn() {} } })
-  assert.equal(routes.length, 2, 'status and run routes are registered')
+  assert.equal(routes.length, 3, 'status, run and versions routes are registered')
 
   const statusRoute = routes.find((route) => route.path === '/api/ai-prison/status')
   const runRoute = routes.find((route) => route.path === '/api/ai-prison/run')
+  const versionsRoute = routes.find((route) => route.path === '/api/ai-prison/versions')
+  assert.ok(versionsRoute, 'the versions route is registered')
+  assert.deepEqual(versionsRoute.methods, ['GET'])
+  assert.ok(!JSON.stringify(versionsRoute).includes('data_dir'), 'the versions route takes no data_dir')
   const outside = path.join(os.tmpdir(), 'ai-prison-foreign', '.ai-prison')
 
   const statusResponse = await statusRoute.fetch(new Request(`http://localhost/api/ai-prison/status?data_dir=${encodeURIComponent(outside)}`))
@@ -230,4 +234,30 @@ test('the unknown-action error enumerates every accepted action', async () => {
   const payload = await response.json()
   assert.match(payload.error, /reset-drill/)
   assert.match(payload.error, /reset-demo/)
+})
+
+test('GET /versions reports cli-missing with 409 instead of inventing a history', async () => {
+  const cwd = tempCwd()
+  const routes = []
+  const ctx = {
+    get: () => undefined,
+    inject: (deps, callback) => {
+      if (!deps.includes('connection')) return
+      callback({ effect: (fn) => fn(), connection: { fetch: { register: (route) => { routes.push(route); return () => {} } } } })
+    },
+  }
+  try {
+    resetVersionsCache()
+    registerApi({ ctx, config: { cliPath: path.join(cwd, 'missing-aiprison') }, logger: { warn() {} } })
+    const route = routes.find((item) => item.path === '/api/ai-prison/versions')
+    assert.ok(route, 'versions route registered')
+    const response = await route.fetch(new Request('http://localhost/api/ai-prison/versions'))
+    assert.equal(response.status, 409)
+    const payload = await response.json()
+    assert.equal(payload.ok, false)
+    assert.equal(payload.reason, 'cli-missing')
+  } finally {
+    resetVersionsCache()
+    fs.rmSync(cwd, { recursive: true, force: true })
+  }
 })

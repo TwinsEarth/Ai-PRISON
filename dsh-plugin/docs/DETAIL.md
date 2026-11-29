@@ -2,8 +2,8 @@
 
 # AI Prison panel
 
-The panel is the read-only view of the same durable ledger the eight tools use.
-It answers four questions without writing anything:
+The panel is the read-only view of the same durable ledger the ten tools use.
+It answers five questions without writing anything:
 
 1. **Which capabilities are revoked?** The L0–L5 matrix lists the 17 capability
    items and marks each one active, suspended or revoked.
@@ -13,6 +13,9 @@ It answers four questions without writing anything:
    incidents and crash plan come from the in-process watchdog snapshot.
 4. **What is quarantined?** EnforceCard shows the plugin-level isolation list,
    the pause/freeze controls and the pending-boot boundary.
+5. **What changed, and who can see it?** The version-visibility card renders the
+   same release history as `aiprison versions`: per-release counts for user,
+   ops and dev, then every change with its audience, filterable in place.
 
 The panel never repairs, resets or writes the ledger. Destructive operations
 remain explicit tool calls (`demo`, `drill`, `repair-tail`) and require

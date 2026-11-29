@@ -61,6 +61,8 @@ func runCLI(argv []string) int {
 		runIngestWatchdog(o)
 	case "metrics":
 		runMetrics(o)
+	case "versions":
+		return runVersions(o)
 	case "help", "-h", "--help":
 		printUsage()
 	default:
@@ -105,6 +107,10 @@ type options struct {
 	retainEvents    int
 	retainEventsSet bool
 	sourcePath      string
+	format          string
+	fromVersion     string
+	toVersion       string
+	audience        string
 }
 
 // resolveClock turns --clock into a clock function. Accepted values:
@@ -386,6 +392,30 @@ func parseArgs(argv []string) (options, []string, bool) {
 				return fail("flag --source requires a path (watchdog incidents.jsonl)")
 			}
 			o.sourcePath = v
+		case "--format":
+			v, ok := value()
+			if !ok {
+				return fail("flag --format requires text|json|markdown|html")
+			}
+			o.format = v
+		case "--from":
+			v, ok := value()
+			if !ok {
+				return fail("flag --from requires a version such as 1.9.2")
+			}
+			o.fromVersion = v
+		case "--to":
+			v, ok := value()
+			if !ok {
+				return fail("flag --to requires a version such as 1.9.8")
+			}
+			o.toVersion = v
+		case "--audience":
+			v, ok := value()
+			if !ok {
+				return fail("flag --audience requires all|user|ops|dev")
+			}
+			o.audience = v
 		default:
 			positional = append(positional, arg)
 		}
@@ -679,6 +709,10 @@ func printUsage() {
 	fmt.Println("  --retain-segments N   hot segments kept in memory (default 8); 0 keeps the whole ledger resident")
 	fmt.Println("  --retain-events N     audit-chain events kept fully resident (default 1024); 0 keeps all")
 	fmt.Println("  --source PATH         watchdog incidents.jsonl for ingest-watchdog / metrics")
+	fmt.Println("  --format FMT          versions output: text (default), json, markdown or html")
+	fmt.Println("  --from VER            versions: oldest release to include (default: the compiled range)")
+	fmt.Println("  --to VER              versions: newest release to include (default: the compiled range)")
+	fmt.Println("  --audience LIST       versions: all (default) or a comma list of user, ops, dev")
 	fmt.Println("  -v, --verbose         print injected commit/build time (version only)")
 	fmt.Println()
 	fmt.Println("environment defaults (flags above win; the DSH plugin uses these):")
@@ -700,6 +734,8 @@ func printUsage() {
 	fmt.Println("  repair-tail         remove only a genuine torn (incomplete) tail line; refuse hard tamper")
 	fmt.Println("  ingest-watchdog     append watchdog incidents.jsonl lines to the ledger as watchdog.incident records (incremental, atomic offset)")
 	fmt.Println("  metrics             merged JSON view: ledger records/segments/hot window/kinds + watchdog ingest offset and pending bytes")
+	fmt.Println("  versions            version visibility: what each release changed and which audience can see it")
+	fmt.Println("                      --format text|json|markdown|html  --from X  --to Y  --audience all|user|ops|dev")
 }
 
 func printLevels() {

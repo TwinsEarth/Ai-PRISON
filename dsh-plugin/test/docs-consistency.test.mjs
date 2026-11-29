@@ -16,7 +16,7 @@ test('README numbers match thresholdsFor', () => {
   assert.ok(readme.includes('effective 2.7/3.6/4.7'))
   assert.ok(readme.includes('nominal 2.92/3.52/3.72'))
   assert.ok(readme.includes('effective 2.62/3.22/3.42'))
-  assert.ok(readme.includes('6.8 MB packed, 16.1 MB unpacked'))
+  assert.ok(readme.includes('9.4 MB packed, 22.6 MB unpacked'))
   assert.equal((six.totalWarn / GB).toFixed(1), '3.0')
   assert.equal((six.totalPause / GB).toFixed(1), '3.9')
   assert.equal((six.totalBlock / GB).toFixed(1), '5.0')
@@ -27,7 +27,7 @@ test('README numbers match thresholdsFor', () => {
 
 test('SUPPLY-CHAIN sizes match the measured npm tarball', () => {
   const supply = read('docs/SUPPLY-CHAIN.md')
-  assert.ok(supply.includes('6.8 MB tgz (16.1 MB unpacked'))
-  assert.ok(supply.includes('2.6–2.8 MB'))
+  assert.ok(supply.includes('9.4 MB tgz (22.6 MB unpacked'))
+  assert.ok(supply.includes('3.4–3.9 MB'))
   assert.ok(supply.includes('not the same bytes as one all-platform tarball'))
 })

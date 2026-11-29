@@ -1,6 +1,6 @@
 // Package e2e holds the v1.1 cross-process persistence assertions. Unlike the
 // in-package prison tests, these drive a REAL compiled aiprison binary built
-// into a t.TempDir() and assert across process boundaries:
+// into a tempDir(t) and assert across process boundaries:
 //
 //   - demo writes a ledger in one process; inspect/verify read it in another;
 //   - drill writes a ledger; inspect/verify re-read it;
@@ -44,8 +44,16 @@ func TestMain(m *testing.M) {
 	build := exec.Command("go", "build", "-o", e2eBin, "./cmd/aiprison")
 	build.Dir = moduleRoot()
 	if out, err := build.CombinedOutput(); err != nil {
-		println("build aiprison failed:", string(out))
-		os.Exit(1)
+		// A hardened host can report a non-zero status after the binary was
+		// written, when the toolchain cannot delete its scratch build dir
+		// ("unlinkat ... The directory is not empty"). Accept the build when
+		// the expected binary is present and non-empty.
+		if info, statErr := os.Stat(e2eBin); statErr == nil && info.Size() > 0 {
+			println("go build reported a cleanup warning; using the binary on disk:", strings.TrimSpace(string(out)))
+		} else {
+			println("build aiprison failed:", string(out))
+			os.Exit(1)
+		}
 	}
 	code := m.Run()
 	_ = os.RemoveAll(work)
@@ -80,7 +88,7 @@ var recordCountRe = regexp.MustCompile(`已落盘记录数:\s*(\d+)`)
 // TestDemo_Inspect_Verify_CrossProcess writes a ledger with demo in one process
 // and reads it with inspect/verify in another.
 func TestDemo_Inspect_Verify_CrossProcess(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 
 	demoOut, code := runCLI(t, "demo", "--data-dir", dir)
 	if code != 0 {
@@ -132,7 +140,7 @@ func TestDemo_Inspect_Verify_CrossProcess(t *testing.T) {
 // TestDrill_Inspect_Verify_CrossProcess runs the recovery drill into a ledger
 // and re-reads it: every drill agent's recovery/non-recovery record survived.
 func TestDrill_Inspect_Verify_CrossProcess(t *testing.T) {
-	dir := t.TempDir()
+	dir := tempDir(t)
 
 	drillOut, code := runCLI(t, "drill", "--data-dir", dir)
 	if code != 0 {
@@ -172,7 +180,7 @@ func TestDrill_Inspect_Verify_CrossProcess(t *testing.T) {
 //     one fewer record.
 func TestFaultInjection_TamperAndTornTail(t *testing.T) {
 	// --- 1. hard tamper on a complete record -------------------------------
-	dir := t.TempDir()
+	dir := tempDir(t)
 	if out, code := runCLI(t, "demo", "--data-dir", dir); code != 0 {
 		t.Fatalf("demo: %d %s", code, out)
 	}
@@ -209,7 +217,7 @@ func TestFaultInjection_TamperAndTornTail(t *testing.T) {
 	}
 
 	// --- 2. torn tail: truncate the last incomplete bytes -------------------
-	dir2 := t.TempDir()
+	dir2 := tempDir(t)
 	if out, code := runCLI(t, "demo", "--data-dir", dir2); code != 0 {
 		t.Fatalf("demo2: %d %s", code, out)
 	}

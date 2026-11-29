@@ -29,6 +29,16 @@ func testDir(t *testing.T) (string, func()) {
 	return dir, func() {}
 }
 
+// tempDir is testDir without the explicit cleanup handle, for tests that only
+// need the path. It keeps the AIPRISON_TEST_DIR escape hatch in one place so a
+// host that allows writes but defers deletes can still run the suite.
+func tempDir(t *testing.T) string {
+	t.Helper()
+	dir, cleanup := testDir(t)
+	t.Cleanup(cleanup)
+	return dir
+}
+
 func TestRetainedWindowStaysBounded(t *testing.T) {
 	dir, cleanup := testDir(t)
 	defer cleanup()

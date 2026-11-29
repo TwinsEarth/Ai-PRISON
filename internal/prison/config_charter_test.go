@@ -8,10 +8,10 @@ import (
 )
 
 var (
-	seatSafety   = domain.SeatSafetyOrg
+	seatSafety    = domain.SeatSafetyOrg
 	seatPrincipal = domain.SeatPrincipal
-	seatDeployer = domain.SeatDeployer
-	seatProvider = domain.SeatModelProvider
+	seatDeployer  = domain.SeatDeployer
+	seatProvider  = domain.SeatModelProvider
 )
 
 func TestCharterConfigDefaults(t *testing.T) {

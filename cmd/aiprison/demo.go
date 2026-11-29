@@ -78,7 +78,7 @@ func newSystemFor(o options) (*prison.System, func() error) {
 	return sys, func() error {
 		if err := sys.Close(); err != nil {
 			return err
-			}
+		}
 		st := fs.Stats()
 		fmt.Println("── 落盘摘要 ──")
 		fmt.Printf("  已落盘记录数:  %d\n", st.TotalRecords)

@@ -49,27 +49,28 @@ test('the loader comment and README describe the enforce-first behavior', () => 
   assert.match(readme, /config\.enforce: false/)
 })
 
-test('README, package metadata, locale and market agree on the nine-tool surface', () => {
+test('README, package metadata, locale and market agree on the ten-tool surface', () => {
   const toolsSource = fs.readFileSync(path.join(root, 'lib', 'tools.js'), 'utf8')
   const registered = [...new Set([...toolsSource.matchAll(/name: '(ai_prison_[a-z_]+)'/g)].map((match) => match[1]))].sort()
-  assert.equal(registered.length, 9, `tools.js registers ${registered.length} tools`)
+  assert.equal(registered.length, 10, `tools.js registers ${registered.length} tools`)
+  assert.ok(registered.includes('ai_prison_versions'), 'the version-visibility tool is registered')
 
   const documented = [...new Set([...readme.matchAll(/\| `(ai_prison_[a-z_]+)` \|/g)].map((match) => match[1]))].sort()
   assert.deepEqual(documented, registered, 'the README tool table lists every registered tool')
-  assert.match(readme, /nine `ai_prison_\*` tools/)
-  assert.match(readme, /the nine tools become visible/)
-  assert.doesNotMatch(readme, /six `ai_prison_\*` tools|the six tools become visible/)
+  assert.match(readme, /ten `ai_prison_\*` tools/)
+  assert.match(readme, /the ten tools become visible/)
+  assert.doesNotMatch(readme, /six `ai_prison_\*` tools|the six tools become visible|nine `ai_prison_\*` tools/)
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
-  assert.match(pkg.description, /nine governance tools/)
+  assert.match(pkg.description, /ten governance tools/)
 
   const en = JSON.parse(fs.readFileSync(path.join(root, 'locale', 'en.json'), 'utf8'))
   const zh = JSON.parse(fs.readFileSync(path.join(root, 'locale', 'zh.json'), 'utf8'))
   for (const description of [en.meta.description, zh.meta.description]) {
     assert.match(description, /watchdog status/)
   }
-  assert.match(en.meta.description, /nine DSH tools/)
-  assert.match(zh.meta.description, /九个 DSH 工具/)
+  assert.match(en.meta.description, /ten DSH tools/)
+  assert.match(zh.meta.description, /十个 DSH 工具/)
 
   const market = JSON.parse(fs.readFileSync(path.join(root, 'market', 'index.json'), 'utf8'))
   const entry = market.plugins.find((plugin) => plugin.name === pkg.name)

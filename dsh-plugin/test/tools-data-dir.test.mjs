@@ -42,6 +42,19 @@ test('agent tools reject a data_dir outside the shared whitelist', async () => {
   }
 })
 
+test('the versions tool is read-only and advertises no data_dir', async () => {
+  const { ctx, definitions } = makeCtx(process.cwd())
+  await installTools({ ctx, config: {}, logger: { warn() {}, info() {} } })
+  const names = definitions.filter((definition) => definition.name.startsWith('ai_prison_')).map((definition) => definition.name).sort()
+  assert.equal(names.length, 10, `registered ${names.join(', ')}`)
+  assert.ok(names.includes('ai_prison_versions'))
+  const versions = definitions.find((definition) => definition.name === 'ai_prison_versions')
+  assert.deepEqual(Object.keys(versions.parameters).sort(), ['audience', 'format', 'from', 'to'])
+  assert.ok(!('data_dir' in versions.parameters), 'versions must not advertise a data_dir')
+  assert.ok(!('confirm' in versions.parameters), 'versions never writes, so it needs no confirmation')
+  assert.match(versions.description, /Read-only/)
+})
+
 test('ledger-writing tools require an explicit confirmation', async () => {
   const cwd = path.join(process.cwd(), '.tmp-tool-confirm')
   const { ctx, definitions } = makeCtx(cwd)

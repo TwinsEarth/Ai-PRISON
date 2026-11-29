@@ -2,6 +2,40 @@
 
 All notable changes to `@twinsearth/ai-prison-dsh-plugin` are recorded here.
 
+## [1.9.8] — 2026-11-29
+
+### Added — version visibility
+
+- `aiprison versions` renders the release history compiled into the CLI as a
+  version × audience matrix: `text` (default), `json`, `markdown` and a
+  standalone `html` page. `--from` / `--to` narrow the range and
+  `--audience user|ops|dev` filters the changes. The command never reads,
+  creates or replays a data directory.
+- The tenth DSH tool `ai_prison_versions` exposes the same report inside a
+  session, and `GET /api/ai-prison/versions` serves it to the panel with a 30 s
+  cache. The panel gains a **Version visibility** card with per-release counts
+  and change lists that filter by audience in place.
+- The history is backfilled 1.9.2 → 1.9.8 and tagged by audience: `user`
+  (panel and agent tools), `ops` (ledger, memory, recovery) and `dev` (code,
+  tests, build, release). `docs/VERSION-VISIBILITY.md` carries the generated
+  matrix.
+
+### Verification
+
+- New Go tests pin the matrix totals (user 11 / ops 15 / dev 25), the range and
+  audience filters, the three textual formats, exit code 2 for bad arguments
+  and the guarantee that `versions` leaves the data directory untouched.
+- Plugin suite: 177/177. Release check: 11/11. Go: 15 packages ok, 176 tests
+  pass, 0 fail, `go vet` clean, `cmd/aiprison` coverage 75.6%. Windows ARM64
+  cross-build carries PE machine `0xAA64` (real hardware stays out of scope).
+- The bundled CLI stays at 1.0.9 and reports `commit: dsh-plugin-v1.9.8`.
+
+### Fixed — documentation
+
+- README and `docs/SUPPLY-CHAIN.md` now quote the measured artifact sizes
+  (9.4 MB packed / 22.6 MB unpacked; 1.5–1.7 MB per platform-lite tarball)
+  instead of the stale 1.9.4 numbers.
+
 ## [1.9.7] — 2026-11-28
 
 ### Added — quality gates that can fail
