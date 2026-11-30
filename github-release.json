@@ -1,7 +1,13 @@
 {
   "tag": "dsh-plugin-v2.0.0",
   "url": "https://github.com/TwinsEarth/Ai-PRISON/releases/tag/dsh-plugin-v2.0.0",
-  "commit": "PENDING",
-  "publishedAt": "PENDING",
-  "assets": 0
+  "commit": "2f5e986b714d05ecb3901bec079113cf31644c9c",
+  "publishedAt": "2026-11-30T09:03:39Z",
+  "assets": 10,
+  "cliRelease": {
+    "tag": "v2.0.0",
+    "url": "https://github.com/TwinsEarth/Ai-PRISON/releases/tag/v2.0.0",
+    "publishedAt": "2026-11-30T09:02:32Z",
+    "assets": 7
+  }
 }

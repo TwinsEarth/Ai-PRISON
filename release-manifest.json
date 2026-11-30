@@ -3,8 +3,22 @@
   "version": "2.0.0",
   "cliVersion": "2.0.0",
   "releaseDate": "2026-11-30",
-  "buildTime": "PENDING",
-  "publishTimestamp": 0,
+  "buildTime": "2026-11-30T09:01:46Z",
+  "publishTimestamp": 1796030725,
   "sourceSnapshot": "cumulative-v2.0.0",
-  "notes": "Community counters (online / installs) beside the version badge; the packaging fix that keeps lib/tool-definitions inside the tarball."
+  "notes": "Community counters (online / installs) beside the version badge; the packaging fix that keeps lib/tool-definitions inside the tarball.",
+  "artifacts": {
+    "pluginTarball": {
+      "name": "twinsearth-ai-prison-dsh-plugin-2.0.0.tgz",
+      "bytes": 7807614,
+      "sha256": "4598da1973076f0d876c5682cc48f1fc7459d251091401858b6e009435e39af2",
+      "sha1": "2914d0599758a875cdea9e3954c16c05a1e2dbf5",
+      "files": 62
+    },
+    "cliRelease": {
+      "tag": "v2.0.0",
+      "assets": 7,
+      "npm": "@twinsearth/aiprison@2.0.0"
+    }
+  }
 }
