@@ -1,0 +1,63 @@
+name: GitHub Packages Publish
+
+# One-off maintainer entry point: publish the two npm packages of a release to
+# GitHub Packages (npm.pkg.github.com). The normal npm registry publish stays a
+# maintainer step; this workflow exists because the interactive gh token does
+# not carry write:packages, while the workflow GITHUB_TOKEN can.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish, e.g. 2.0.2'
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  publish:
+    name: publish both npm packages to GitHub Packages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@twinsearth'
+
+      - name: Download the published plugin tarball
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          gh release download "dsh-plugin-v${VERSION}" --pattern 'twinsearth-ai-prison-dsh-plugin-*.tgz' --dir dist
+          ls -l dist
+
+      - name: Publish the plugin to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          npm publish "./dist/twinsearth-ai-prison-dsh-plugin-${VERSION}.tgz" \
+            --access public --registry=https://npm.pkg.github.com
+
+      - name: Pack and publish the CLI package
+        working-directory: npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          npm pack
+          npm publish "./twinsearth-aiprison-${VERSION}.tgz" \
+            --access public --registry=https://npm.pkg.github.com
