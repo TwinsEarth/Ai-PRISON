@@ -143,6 +143,18 @@ var versionVisibility = []visibilityRelease{
 			{Kind: "changed", Area: "panel", Title: "版本可见性卡片移到面板末尾；点击右上角版本号平滑跳转到该卡片", Audiences: []string{audienceUser}},
 		},
 	},
+	{
+		Version:  "2.0.0",
+		Date:     "2026-11-30",
+		Headline: "在线计数与干净发布",
+		Changes: []visibilityChange{
+			{Kind: "added", Area: "panel", Title: "版本号旁显示「在线 / 安装总数」，15 分钟在线口径，取数失败显示 —", Detail: "面板通过本地同源 /api/ai-prison/status 取数，60 秒缓存；aiprison_status 工具本身不携带计数器。", Audiences: []string{audienceUser}},
+			{Kind: "added", Area: "community", Title: "社区统计上报：安装 id 的 SHA-256 前 16 位、插件版本、平台，每 6 小时一次", Detail: "communityStats:false 或 communityEndpoint:'off' 可完全关闭；服务端只保留 id / 版本 / 平台 / 时间戳，不记录任何内容数据。", Audiences: []string{audienceUser, audienceOps}},
+			{Kind: "fixed", Area: "release", Title: "修复 lib/tool-definitions/*.js 未进入发布包导致安装即崩，包内文件 52 → 61", Audiences: []string{audienceUser, audienceOps, audienceDev}},
+			{Kind: "added", Area: "test", Title: "manifest 测试把 files glob 与 lib/ 全量对账，再漏一个模块即失败", Audiences: []string{audienceDev}},
+			{Kind: "changed", Area: "release", Title: "主线进入 2.0.0，独立 CLI 包 @twinsearth/aiprison 同步 2.0.0", Audiences: []string{audienceUser, audienceOps, audienceDev}},
+		},
+	},
 }
 
 type semver struct{ major, minor, patch int }

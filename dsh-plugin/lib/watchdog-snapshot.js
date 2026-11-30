@@ -3,6 +3,7 @@ import path from 'node:path'
 import { topOperations, rankTopPlugins } from './watchdog-policy.js'
 import { watchdogState } from './watchdog-state.js'
 import { CRASH_RESET_MS, CRASH_WINDOW_MS } from './watchdog-core.js'
+import { PENDING_BOOT_TTL_MS } from './watchdog-enforcement.js'
 
 /** Top5 v2: measured + estimate + child RSS with EWMA smoothing and rank hysteresis. */
 function mergedTop(state, limit) {
@@ -27,24 +28,34 @@ function mergedTop(state, limit) {
   }))
 }
 
-/** The pending-boot plan exists, but no external consumer ships with the plugin. */
+/**
+ * The pending-boot plan on disk. Since the boot-time consumer exists, a fresh
+ * plan (<= PENDING_BOOT_TTL_MS) is applied by reapplyQuarantine() on the next
+ * boot; a stale one is archived by consumePendingBoot() and will disappear.
+ */
 function pendingBootInfo(state) {
   const file = state.dataDir ? path.join(state.dataDir, 'pending-boot.json') : null
-  if (!file || !fs.existsSync(file)) return { exists: false, file: null, consumer: 'none', appliesNextBoot: false }
+  if (!file || !fs.existsSync(file)) return { exists: false, file: null, consumer: 'boot', appliesNextBoot: false }
   let plan = null
   try {
     plan = JSON.parse(fs.readFileSync(file, 'utf8'))
   } catch {
     plan = null
   }
+  const writtenAtMs = plan && plan.writtenAt ? Date.parse(plan.writtenAt) : NaN
+  const fresh = Number.isFinite(writtenAtMs) && Date.now() - writtenAtMs <= PENDING_BOOT_TTL_MS
   return {
     exists: true,
     file,
     level: plan && plan.level ? plan.level : null,
     writtenAt: plan && plan.writtenAt ? plan.writtenAt : null,
-    consumer: 'none',
-    appliesNextBoot: false,
-    hint: 'pending-boot 已写入，但当前插件不附带外部消费器：仅本次运行的进程内隔离生效，下次启动需人工处理。',
+    consumer: 'boot',
+    appliesNextBoot: fresh,
+    disable: plan && Array.isArray(plan.disable) ? plan.disable : [],
+    keep: plan && Array.isArray(plan.keep) ? plan.keep : [],
+    hint: fresh
+      ? 'pending-boot 将在下次启动时由看门狗自动执行（' + Math.round(PENDING_BOOT_TTL_MS / 3600000) + ' 小时内有效）：' + ((plan && plan.disable) || []).length + ' 个目标待隔离。'
+      : 'pending-boot 已超过 ' + Math.round(PENDING_BOOT_TTL_MS / 3600000) + ' 小时，下次启动时将作废归档，不再按其隔离。',
   }
 }
 
@@ -73,7 +84,7 @@ export function watchdogSnapshot() {
     nextLevel,
     steps: crashLevel === 'L3' ? ['isolate-target', 'revert-changed', 'safe-mode'] : crashLevel === 'L2' ? ['isolate-target', 'revert-changed'] : crashLevel === 'L1' ? ['isolate-target'] : [],
     lastPlan: lastPlan
-      ? { at: lastPlan.at, level: lastPlan.level, target: lastPlan.target || null, inFlight: Boolean(lastPlan.inFlight), applied: Boolean(lastPlan.applied), fallback: lastPlan.fallback || null, targets: lastPlan.targets || [] }
+      ? { at: lastPlan.at, level: lastPlan.level, target: lastPlan.target || null, inFlight: Boolean(lastPlan.inFlight), applied: Boolean(lastPlan.applied), fallback: lastPlan.fallback || null, attributionReason: lastPlan.reason || null, targets: lastPlan.targets || [] }
       : null,
   }
   const ranked = mergedTop(s, 10)

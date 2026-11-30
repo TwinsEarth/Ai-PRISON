@@ -3,6 +3,7 @@ import { describeCli, resolveCli, resolveDataDir, runCli } from './cli.js'
 import { parseLevels } from './levels.js'
 import { listSegments } from './ledger.js'
 import { PLUGIN_VERSION } from './version.js'
+import { readCommunity } from './community.js'
 
 const MAX_DETAIL = 600
 
@@ -56,7 +57,7 @@ export async function inspectLedger({ bin, dataDir, timeoutMs } = {}) {
 }
 
 /** Everything the panel and the status tool show, in one read-only snapshot. */
-export async function buildStatus({ config = {}, cwd, timeoutMs = 120_000, root } = {}) {
+export async function buildStatus({ config = {}, cwd, timeoutMs = 120_000, root, withCommunity = false } = {}) {
   const resolved = resolveCli({ config, root })
   const cli = await describeCli({ config, cwd, timeoutMs, root })
   let levels = []
@@ -75,6 +76,7 @@ export async function buildStatus({ config = {}, cwd, timeoutMs = 120_000, root 
     cli,
     levels,
     ledger,
+    community: withCommunity ? await readCommunity() : null,
   }
 }
 

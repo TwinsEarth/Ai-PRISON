@@ -225,6 +225,10 @@ export function createWatchdog(ctx, config = {}, logger = {}) {
               if (Object.values(removed).some((targets) => targets.length > 0)) persistence.persist(true)
             }).catch(() => {})
           }
+          // Consume any pending-boot plan BEFORE the quarantine pass so its
+          // disable targets are actually enforced this boot (and stale plans
+          // are archived instead of lingering as misleading UI state).
+          enforcement.consumePendingBoot()
           void enforcement.reapplyQuarantine()
           startRssScannerV2({ ctx, refs, profileDir, watchdogState, appendIncident: persistence.appendIncident, exemptTargets: EXEMPT_TARGETS })
           if (config.probeAuto === true) {

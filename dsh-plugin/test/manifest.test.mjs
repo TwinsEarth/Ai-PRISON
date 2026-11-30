@@ -41,6 +41,27 @@ test('every file the runtime needs is listed in files', () => {
   for (const entry of required) assert.ok(declared.includes(entry), `${entry} is not packaged`)
 })
 
+test('every shipped lib module survives the files globs', () => {
+  const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const globs = pkg.files.map((entry) => {
+    const normalized = entry.replace(/^\.\//, '')
+    if (!normalized.includes('*')) return (rel) => rel === normalized || rel.startsWith(`${normalized}/`)
+    const pattern = new RegExp(`^${normalized.split('*').map(escape).join('[^/]*')}$`)
+    return (rel) => pattern.test(rel)
+  })
+  const walk = (dir) => {
+    const out = []
+    for (const item of fs.readdirSync(path.join(pluginRoot, dir), { withFileTypes: true })) {
+      const rel = `${dir}/${item.name}`
+      if (item.isDirectory()) out.push(...walk(rel))
+      else if (/\.(?:js|mjs)$/.test(item.name)) out.push(rel)
+    }
+    return out
+  }
+  const missing = walk('lib').filter((rel) => !globs.some((match) => match(rel)))
+  assert.deepEqual(missing, [], `these runtime modules are not packaged: ${missing.join(', ')}`)
+})
+
 test('the patch inserts one enabled row for this package', () => {
   const patch = fs.readFileSync(path.join(pluginRoot, 'cordis.patch.yml'), 'utf8')
   assert.match(patch, /id:\s*ai-prison/) 

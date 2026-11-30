@@ -122,7 +122,7 @@ export function registerApi({ ctx, config = {}, logger } = {}) {
             if (!allowed.ok) {
               return jsonResponse({ ok: false, error: allowed.error, reason: 'data-dir-not-allowed', allowed: allowed.allowed, dir: allowed.dir }, 403)
             }
-            const status = await buildStatus({ config: { ...config, dataDir: allowed.dir }, cwd })
+            const status = await buildStatus({ config: { ...config, dataDir: allowed.dir }, cwd, withCommunity: true })
             return jsonResponse(status)
           } catch (error) {
             return jsonResponse({ ok: false, error: String((error && error.message) || error) }, 500)

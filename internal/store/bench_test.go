@@ -2,8 +2,26 @@ package store
 
 import (
 	"context"
+	"os"
 	"testing"
 )
+
+// benchDir is the benchmark twin of tempDir: it honours AIPRISON_TEST_DIR so a
+// host whose default temp sandbox allows writes but not deletes (observed on
+// Windows, where b.TempDir()'s RemoveAll fails 100% of the time with ENOTEMPTY)
+// can still run the store benchmarks against a scratch directory.
+func benchDir(b *testing.B) string {
+	b.Helper()
+	if base := os.Getenv("AIPRISON_TEST_DIR"); base != "" {
+		dir, err := os.MkdirTemp(base, "bench-")
+		if err != nil {
+			b.Fatalf("scratch dir: %v", err)
+		}
+		b.Cleanup(func() { _ = os.RemoveAll(dir) })
+		return dir
+	}
+	return b.TempDir()
+}
 
 // samplePayload is a representative event payload for append benchmarks.
 func samplePayload(i int) map[string]string {
@@ -20,7 +38,7 @@ func samplePayload(i int) map[string]string {
 // fsync + atomic directory rename PER record. This is the upper bound on
 // per-record fsync cost.
 func BenchmarkAppendSyncEveryAppend(b *testing.B) {
-	dir := b.TempDir()
+	dir := benchDir(b)
 	fs, err := NewFileStore(dir, Options{SyncEveryAppend: true})
 	if err != nil {
 		b.Fatal(err)
@@ -41,7 +59,7 @@ func BenchmarkAppendSyncEveryAppend(b *testing.B) {
 // buffered in memory and only published/fsynced once per SegmentSize (256),
 // with a final Sync at Close.
 func BenchmarkAppendBatched(b *testing.B) {
-	dir := b.TempDir()
+	dir := benchDir(b)
 	fs, err := NewFileStore(dir, Options{SegmentSize: 256})
 	if err != nil {
 		b.Fatal(err)
@@ -65,7 +83,7 @@ func BenchmarkAppendBatched(b *testing.B) {
 // hash chain: open FileStore already replays + verifies on construction.
 func BenchmarkReplayVerify(b *testing.B) {
 	const n = 10_000
-	dir := b.TempDir()
+	dir := benchDir(b)
 	setup, err := NewFileStore(dir, Options{SegmentSize: 256})
 	if err != nil {
 		b.Fatal(err)

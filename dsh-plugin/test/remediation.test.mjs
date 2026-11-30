@@ -26,9 +26,12 @@ test('an unknown reason falls back to the hot-ops explanation', () => {
   assert.match(entry.title, /热操作/)
 })
 
-test('budget remediation states the pending-boot consumer boundary', () => {
+test('budget remediation states that pending-boot is consumed on next boot', () => {
   const entry = remediationFor('budget')
-  assert.match(entry.impact, /不附带/)
-  assert.match(entry.impact, /人工/)
+  // Since the boot-time consumer exists the impact text must say so, with
+  // the TTL, and must NOT claim there is no consumer / manual step any more.
+  assert.match(entry.impact, /下次启动时看门狗/)
+  assert.match(entry.impact, /48 小时/)
+  assert.doesNotMatch(entry.impact, /不附带消费者/)
   assert.doesNotMatch(entry.impact, /会被外部 guard 直接剔除/)
 })

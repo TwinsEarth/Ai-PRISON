@@ -1,20 +1,49 @@
-# AI Prison DSH plugin v1.9.9
+# AI Prison DSH plugin v2.0.0
 
-**Summary**: Version visibility moves to the end of the panel, and the version badge jumps to it
+**Summary**: Online / installs counters beside the version badge, and the packaging fix that makes the published tarball importable
 
-The **Version visibility** card no longer opens the panel's content flow. It is
-rendered last, after the L0–L5 matrix, the audit-chain state, the memory
-watchdog, the plugin prison and the enforcement controls, so the first screen
-stays on the operational state.
+## What the panel shows now
 
-The top-right version badge (`AI Prison v1.9.9`) is now a button: clicking it
-smooth-scrolls the panel to the version card. The control carries
-`aria-controls="ai-prison-versions"` and a localized `aria-label`, so keyboard
-and screen-reader users get the same jump.
+The header carries a second pill to the right of `AI Prison v2.0.0`:
 
-The bundled `aiprison versions` history gains the 1.9.9 row: 8 releases and 52
-audience-visible changes (user 12 / ops 15 / dev 25). The CLI stays on the 1.0.9
-line; the build commit stamp is `dsh-plugin-v1.9.9`.
+```
+AI Prison v2.0.0   在线 12 · 安装 340
+```
 
-See `dsh-plugin/CHANGELOG.md` for the user-visible changes assigned to this
-release.
+`在线` is the number of install ids seen in the last 15 minutes; `安装` is the
+number of distinct ids ever seen. Both are read from the community counter
+service through the panel's own origin, cached for 60 s. When the service is
+unreachable the pill shows `在线 — · 安装 —` at reduced opacity and nothing else
+in the panel changes.
+
+## What leaves the machine
+
+A heartbeat every 6 hours, three fields:
+
+| field | value |
+| --- | --- |
+| `id` | `sha256(pluginRoot \| hostname)` truncated to 16 hex chars |
+| `version` | the plugin version, e.g. `2.0.0` |
+| `platform` | `win32-x64`, `linux-x64`, `darwin-arm64`, … |
+
+No prompts, paths, usernames, ledger rows or tool arguments are sent, and the
+service stores only those three fields plus first/last timestamps. Disable the
+feature entirely with `communityStats: false`, or point
+`communityEndpoint: 'off'`.
+
+## Fixed — the 1.9.9 tarball could not be imported
+
+`files` listed `lib/*.js` only. The tools split added nine
+`lib/tool-definitions/*.js` modules and `lib/tools.js` imports all of them, so
+the published package was missing code the entry point needs. `files` now
+includes the subdirectory (packed files 52 → 61), and a new manifest test walks
+`lib/**/*.js|.mjs` against the compiled `files` globs so a future subdirectory
+cannot slip out of the package again.
+
+## Version line
+
+Plugin `2.0.0`, bundled CLI `aiprison 2.0.0`, standalone npm package
+`@twinsearth/aiprison@2.0.0`. `aiprison versions` reports 9 releases and 62
+audience-visible changes (user 16 / ops 18 / dev 28).
+
+See `dsh-plugin/CHANGELOG.md` for the per-change list.

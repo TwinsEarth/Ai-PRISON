@@ -80,7 +80,7 @@ func runCLI(argv []string) int {
 //
 // The defaults are what `go run` / `go build` without injection prints.
 var (
-	version   = "1.0.9"
+	version   = "2.0.0"
 	commit    = "unknown"
 	buildTime = "unknown"
 )
@@ -407,7 +407,7 @@ func parseArgs(argv []string) (options, []string, bool) {
 		case "--to":
 			v, ok := value()
 			if !ok {
-				return fail("flag --to requires a version such as 1.9.9")
+				return fail("flag --to requires a version such as 2.0.0")
 			}
 			o.toVersion = v
 		case "--audience":

@@ -98,9 +98,13 @@ test('a startup OOM is attributed and enforced (close + quarantine + pending-boo
     assert.ok(pending.disable.includes('@x/startup'))
     assert.ok(snapshot.incidents.some((incident) => incident.kind === 'crash-enforced'))
     assert.equal(snapshot.pendingBoot.exists, true)
-    assert.equal(snapshot.pendingBoot.consumer, 'none')
-    assert.equal(snapshot.pendingBoot.appliesNextBoot, false)
-    assert.match(snapshot.pendingBoot.hint, /人工处理/)
+    // Since the boot-time consumer exists, a fresh plan is applied next boot.
+    assert.equal(snapshot.pendingBoot.consumer, 'boot')
+    assert.equal(snapshot.pendingBoot.appliesNextBoot, true)
+    assert.match(snapshot.pendingBoot.hint, /下次启动时由看门狗自动执行/)
+    // The plan must not contradict itself: the attributed plugin is in
+    // `disable` and therefore must NOT also be listed under `keep`.
+    assert.ok(!pending.keep.includes('@x/startup'), 'disable and keep must be disjoint')
   } finally {
     watchdog.dispose()
     fs.rmSync(dirs.dir, { recursive: true, force: true })
@@ -182,6 +186,49 @@ test('observe mode records the same crash evidence but never closes a plugin', a
     assert.equal(calls.length, 0, 'observe mode never calls setBundleEnabled')
     assert.equal(fs.existsSync(path.join(dirs.state, 'pending-boot.json')), false)
     assert.equal(snapshot.pendingBoot.exists, false)
+  } finally {
+    watchdog.dispose()
+    fs.rmSync(dirs.dir, { recursive: true, force: true })
+  }
+})
+
+test('an unattributed L2 crash records its fallback policy and reason everywhere the panel reads', async () => {
+  resetWatchdogState()
+  const dirs = makeDirs()
+  // Two crashes in the window but a journal with NO operation record for
+  // those host runs: the attributor has no candidate, so target is null.
+  for (let index = 1; index <= 2; index += 1) {
+    writeCrash(dirs, `crash-2026-01-01T00-00-0${index}-000Z-host.log`, { runId: `run-unattributed-${index}` })
+  }
+  writeJournal(dirs, [])
+  const calls = []
+  const manager = makeManager([
+    { name: '@x/changed', version: '1.0.0', enabled: true },
+    { name: '@deepseek-ai/dsh-base', version: '1.0.0', enabled: true },
+  ], calls)
+  const { ctx } = makeCtx(manager)
+  const watchdog = createWatchdog(ctx, { dataDir: dirs.state, logsDir: dirs.logs, journalDir: dirs.journal, sampleMs: 60_000 }, { info() {}, warn() {} })
+  try {
+    await sleep(2500)
+    const snapshot = watchdog.snapshot()
+    const plan = snapshot.plans.at(-1)
+    assert.equal(plan.level, 'L2')
+    assert.equal(plan.target, null, 'no journal candidate means no single attributed plugin')
+    assert.equal(plan.fallback, 'changed-set', 'an unattributed L2 degrades to the changed set')
+    assert.match(plan.reason, /no candidate/, 'the attributor explains WHY it is empty')
+    // The snapshot's crash card carries the same explanation.
+    assert.equal(snapshot.crashPlan.lastPlan.fallback, 'changed-set')
+    assert.equal(snapshot.crashPlan.lastPlan.attributionReason, plan.reason)
+    // pending-boot.json no longer says `attribution: null` with nothing else.
+    const pending = JSON.parse(fs.readFileSync(path.join(dirs.state, 'pending-boot.json'), 'utf8'))
+    assert.equal(pending.attribution, null)
+    assert.equal(pending.fallback, 'changed-set')
+    assert.equal(pending.attributionReason, plan.reason)
+    // And the incident says what was degraded and why.
+    const enforced = snapshot.incidents.filter((incident) => incident.kind === 'crash-enforced').at(-1)
+    assert.equal(enforced.fallback, 'changed-set')
+    assert.equal(enforced.attributionReason, plan.reason)
+    assert.match(enforced.detail, /归因为空，按 changed-set 策略降级/)
   } finally {
     watchdog.dispose()
     fs.rmSync(dirs.dir, { recursive: true, force: true })

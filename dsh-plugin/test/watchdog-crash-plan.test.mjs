@@ -157,7 +157,8 @@ test('a stale persisted escalation level is not shown when the window is empty',
 })
 
 test('the status tool mapping exposes the crash plan', () => {
-  const source = fs.readFileSync(path.join(pluginRoot, 'lib', 'tools.js'), 'utf8')
+  // The watchdog status tool body lives in its own module since the tools.js split.
+  const source = fs.readFileSync(path.join(pluginRoot, 'lib', 'tool-definitions', 'watchdog-status.js'), 'utf8')
   assert.match(source, /crashPlan:\s*snapshot\.crashPlan/)
 })
 

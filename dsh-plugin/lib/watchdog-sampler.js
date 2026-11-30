@@ -9,16 +9,34 @@ import { remediationFor } from './remediation.js'
  * `sample()` records one metric sample, emits the first incident per level and
  * calls `onAfterSample` so the runtime can schedule the clean baseline and
  * refresh the tamper status. It never touches the plugin manager.
+ *
+ * `readHeap` is injectable (defaults to v8 + process.memoryUsage) so the
+ * warn/pause/frost transitions can be driven deterministically in tests
+ * instead of depending on whatever the test process's real heap happens to
+ * be, which is the only way the branch coverage ever leaves the floor.
  */
-export function createSampler({ watchdogState, persist, appendIncident, log, onAfterSample }) {
+const defaultReadHeap = () => {
+  let heap
+  try {
+    heap = v8.getHeapStatistics()
+  } catch {
+    heap = { heap_size_limit: 0, used_heap_size: 0, total_heap_size: 0 }
+  }
+  return { heap, usage: process.memoryUsage() }
+}
+
+export function createSampler({ watchdogState, persist, appendIncident, log, onAfterSample, readHeap = defaultReadHeap }) {
   function sample() {
     let heap
+    let usage
     try {
-      heap = v8.getHeapStatistics()
+      const read = readHeap()
+      heap = read.heap
+      usage = read.usage
     } catch {
       heap = { heap_size_limit: 0, used_heap_size: 0, total_heap_size: 0 }
+      usage = { heapUsed: 0, heapTotal: 0, external: 0, rss: 0 }
     }
-    const usage = process.memoryUsage()
     const heapLimit = Number(heap.heap_size_limit) > 0 ? Number(heap.heap_size_limit) : 4 * 1024 * 1024 * 1024
     const thresholds = thresholdsFor(heapLimit)
     watchdogState.thresholds = thresholds

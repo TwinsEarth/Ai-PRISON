@@ -1,4 +1,5 @@
 import { registerApi } from './lib/api.js'
+import { startCommunity, stopCommunity } from './lib/community.js'
 import { installTools } from './lib/tools.js'
 
 function loggerOf(ctx) {
@@ -26,5 +27,14 @@ export function apply(ctx, config = {}) {
     logger.warn(`aiprison_* 工具注册失败：${String((error && error.message) || error)}`)
   })
 
-  ctx.effect(() => () => logger.info('AI Prison 插件已卸载'), 'ai-prison: lifecycle')
+  const community = startCommunity({ config: pluginConfig, logger })
+  if (community.started) logger.info(`社区计数上报已启用：${community.endpoint}`)
+
+  ctx.effect(
+    () => () => {
+      stopCommunity()
+      logger.info('AI Prison 插件已卸载')
+    },
+    'ai-prison: lifecycle',
+  )
 }

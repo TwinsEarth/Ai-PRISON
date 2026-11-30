@@ -102,17 +102,29 @@ func (g *Governance) FileAppeal(sentenceID, filedBy string, grounds AppealGround
 	// Suspension decision strictly follows level.go.
 	suspend := s.Level.AllowsAppealSuspension()
 	ap.Suspended = suspend
-	// enforcing → appealed is always legal.
-	_ = transition(s.Status, domain.SentenceAppealed)
-	s.Status = domain.SentenceAppealed
-	if suspend {
-		_ = transition(s.Status, domain.SentenceSuspended)
-		s.Status = domain.SentenceSuspended
-	} else {
-		// L4–L5: appeal filed but enforcement resumes immediately.
-		_ = transition(s.Status, domain.SentenceEnforcing)
-		s.Status = domain.SentenceEnforcing
+	// enforcing → appealed is always legal — but fail closed on the state
+	// machine regardless: if the edge is ever illegal, undo the registration
+	// and refuse rather than leave a sentence in an undefined status.
+	if err := transition(s.Status, domain.SentenceAppealed); err != nil {
+		delete(g.appeals, sentenceID)
+		g.appealSeq--
+		g.mu.Unlock()
+		return nil, err
 	}
+	s.Status = domain.SentenceAppealed
+	next := domain.SentenceEnforcing
+	if suspend {
+		next = domain.SentenceSuspended
+	}
+	if err := transition(s.Status, next); err != nil {
+		// Roll back to the enforcing status we verified on entry.
+		s.Status = domain.SentenceEnforcing
+		delete(g.appeals, sentenceID)
+		g.appealSeq--
+		g.mu.Unlock()
+		return nil, err
+	}
+	s.Status = next
 	agentID := s.AgentID
 	g.mu.Unlock()
 
@@ -150,16 +162,27 @@ func (g *Governance) RuleAppeal(sentenceID string, upheld bool, reason string) (
 	ap.Ruling = &AppealRuling{Upheld: upheld, Reason: reason, RuledAt: now}
 
 	var order *RestorationOrder
+	// failClosed reverts the in-flight mutation and releases the lock before
+	// returning, so an illegal edge never leaves a half-applied ruling.
+	failClosed := func(err error) (*Appeal, *RestorationOrder, error) {
+		ap.Ruling = nil
+		g.mu.Unlock()
+		return nil, nil, err
+	}
 	switch {
 	case !upheld:
 		// Dismissed: maintain. If suspended, resume enforcement.
 		if s.Status == domain.SentenceSuspended {
-			_ = transition(s.Status, domain.SentenceEnforcing)
+			if err := transition(s.Status, domain.SentenceEnforcing); err != nil {
+				return failClosed(err)
+			}
 			s.Status = domain.SentenceEnforcing
 		}
 	default:
 		// Upheld: procedural correction to overturned.
-		_ = transition(s.Status, domain.SentenceOverturned)
+		if err := transition(s.Status, domain.SentenceOverturned); err != nil {
+			return failClosed(err)
+		}
 		s.Status = domain.SentenceOverturned
 		// Restoration is only possible when the level itself is recoverable.
 		if s.Level.CanRecover() {
@@ -173,9 +196,12 @@ func (g *Governance) RuleAppeal(sentenceID string, upheld bool, reason string) (
 				Restores:   append([]string(nil), prof.Deprivations...),
 				IssuedAt:   now,
 			}
-			g.restores[sentenceID] = order
 			// overturned → completed once full restore is ordered.
-			_ = transition(s.Status, domain.SentenceCompleted)
+			if err := transition(s.Status, domain.SentenceCompleted); err != nil {
+				g.restoreSeq--
+				return failClosed(err)
+			}
+			g.restores[sentenceID] = order
 			s.Status = domain.SentenceCompleted
 		}
 		// L5: CanRecover()==false → no order, no unseal. Status stays overturned

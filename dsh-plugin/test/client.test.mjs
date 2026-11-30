@@ -115,3 +115,24 @@ test('the version badge jumps to a card rendered after the operational cards', a
   assert.ok(versions > 0 && enforce > 0, 'both cards are rendered')
   assert.ok(versions > enforce, 'the version card is rendered after the enforcement card')
 })
+
+test('panel pollers pause while the document is hidden and refresh on return', async () => {
+  const source = (await import('node:fs')).readFileSync(clientFile, 'utf8')
+  // No bare interval may drive either poller: every poll goes through the
+  // visibility-aware hook.
+  assert.doesNotMatch(source, /setInterval\(\s*load\b/, 'status poller must not be a bare setInterval')
+  assert.doesNotMatch(source, /setInterval\(\s*refreshWatchdog\b/, 'watchdog poller must not be a bare setInterval')
+  assert.match(source, /function usePolling\(fn, ms\)/)
+  const hook = source.slice(source.indexOf('function usePolling('), source.indexOf('function Pill('))
+  assert.match(hook, /document\.visibilityState === 'hidden'/, 'ticks are skipped while hidden')
+  assert.match(hook, /addEventListener\('visibilitychange'/, 'returning to the tab is observed')
+  assert.match(hook, /removeEventListener\('visibilitychange'/, 'the listener is removed on dispose')
+  assert.match(hook, /clearInterval\(timer\)/, 'the interval is cleared on dispose')
+  assert.match(hook, /if \(!hidden\(\)\) fn\(\)/, 'an immediate poll happens on mount and on visibility return')
+  // Both existing pollers are routed through the hook with their cadences.
+  assert.match(source, /usePolling\(load, 20000\)/)
+  assert.match(source, /usePolling\(refreshWatchdog, 15000\)/)
+  // In-flight guards still exist so a visibility-return poll cannot stack.
+  assert.match(source, /if \(statusInFlight\.current\) return/)
+  assert.match(source, /if \(watchdogInFlight\.current\) return/)
+})

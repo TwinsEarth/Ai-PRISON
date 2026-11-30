@@ -11,8 +11,8 @@ import (
 // TestVersionVisibilityDatasetIsWellFormed is the gate that keeps the compiled
 // table honest: ordered versions, real dates, known audiences and no empty rows.
 func TestVersionVisibilityDatasetIsWellFormed(t *testing.T) {
-	if len(versionVisibility) < 8 {
-		t.Fatalf("expected at least 8 releases (1.9.2..1.9.9), got %d", len(versionVisibility))
+	if len(versionVisibility) < 9 {
+		t.Fatalf("expected at least 9 releases (1.9.2..2.0.0), got %d", len(versionVisibility))
 	}
 	previous := semver{}
 	for index, release := range versionVisibility {
@@ -52,7 +52,7 @@ func TestVersionVisibilityDatasetIsWellFormed(t *testing.T) {
 			}
 		}
 	}
-	if got := sortedVersions(); got[0] != "1.9.2" || got[len(got)-1] != "1.9.9" {
+	if got := sortedVersions(); got[0] != "1.9.2" || got[len(got)-1] != "2.0.0" {
 		t.Fatalf("sorted versions: %v", got)
 	}
 }
@@ -62,7 +62,7 @@ func TestVersionsTextMatrixAndTotals(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit %d, stderr=%s", code, stderr)
 	}
-	for _, want := range []string{"version visibility", "VERSION", "TOTAL", "1.9.2", "1.9.8", "1.9.9", "版本可见性"} {
+	for _, want := range []string{"version visibility", "VERSION", "TOTAL", "1.9.2", "1.9.8", "1.9.9", "2.0.0", "版本可见性"} {
 		if !strings.Contains(stdout, want) {
 			t.Fatalf("text output missing %q:\n%s", want, stdout)
 		}
@@ -71,17 +71,17 @@ func TestVersionsTextMatrixAndTotals(t *testing.T) {
 	if err != nil {
 		t.Fatalf("build report: %v", err)
 	}
-	if len(report.Releases) != 8 {
+	if len(report.Releases) != 9 {
 		t.Fatalf("releases: %d", len(report.Releases))
 	}
-	wantTotals := map[string]int{audienceUser: 12, audienceOps: 15, audienceDev: 25}
+	wantTotals := map[string]int{audienceUser: 16, audienceOps: 18, audienceDev: 28}
 	for audience, want := range wantTotals {
 		if report.Totals[audience] != want {
 			t.Fatalf("%s total: got %d want %d", audience, report.Totals[audience], want)
 		}
 	}
-	if report.Changes != 52 {
-		t.Fatalf("audience-visible changes: got %d want 52", report.Changes)
+	if report.Changes != 62 {
+		t.Fatalf("audience-visible changes: got %d want 62", report.Changes)
 	}
 	// The matrix must add up: every row's per-audience counts equal its total.
 	for _, row := range report.Matrix {
@@ -114,7 +114,7 @@ func TestVersionsAudienceFilter(t *testing.T) {
 	if report.Totals[audienceDev] != 0 || report.Totals[audienceOps] != 0 {
 		t.Fatalf("filtered totals: %+v", report.Totals)
 	}
-	if report.Totals[audienceUser] != 12 {
+	if report.Totals[audienceUser] != 16 {
 		t.Fatalf("user total: %d", report.Totals[audienceUser])
 	}
 }
@@ -137,7 +137,7 @@ func TestVersionsRangeFilter(t *testing.T) {
 
 func TestVersionsJSONPayload(t *testing.T) {
 	code, stdout, stderr := captureCLI(t, func() int {
-		return runCLI([]string{"versions", "--format", "json", "--from", "1.9.7", "--to", "1.9.9"})
+		return runCLI([]string{"versions", "--format", "json", "--from", "1.9.7", "--to", "2.0.0"})
 	})
 	if code != 0 {
 		t.Fatalf("exit %d stderr=%s", code, stderr)
@@ -152,11 +152,11 @@ func TestVersionsJSONPayload(t *testing.T) {
 	if report.Product != "@twinsearth/ai-prison-dsh-plugin" {
 		t.Fatalf("product: %q", report.Product)
 	}
-	if len(report.Releases) != 3 || report.Releases[0].Version != "1.9.7" || report.Releases[1].Version != "1.9.8" || report.Releases[2].Version != "1.9.9" {
+	if len(report.Releases) != 4 || report.Releases[0].Version != "1.9.7" || report.Releases[1].Version != "1.9.8" || report.Releases[2].Version != "1.9.9" || report.Releases[3].Version != "2.0.0" {
 		t.Fatalf("releases: %+v", report.Releases)
 	}
-	if report.Changes != 5+7+1 {
-		t.Fatalf("changes 1.9.7+1.9.8+1.9.9: got %d want 13", report.Changes)
+	if report.Changes != 23 {
+		t.Fatalf("changes 1.9.7..2.0.0: got %d want 23", report.Changes)
 	}
 }
 
@@ -165,7 +165,7 @@ func TestVersionsMarkdown(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit %d", code)
 	}
-	for _, want := range []string{"# AI Prison version visibility", "| Version | Date |", "## 1.9.9 —", "`added`"} {
+	for _, want := range []string{"# AI Prison version visibility", "| Version | Date |", "## 2.0.0 —", "`added`"} {
 		if !strings.Contains(stdout, want) {
 			head := stdout
 			if len(head) > 400 {
@@ -203,7 +203,7 @@ func TestVersionsHTMLIsStandalone(t *testing.T) {
 	if err := json.Unmarshal([]byte(stdout[start:start+end]), &embedded); err != nil {
 		t.Fatalf("embedded JSON invalid: %v", err)
 	}
-	if len(embedded.Releases) != 8 || embedded.Changes != 52 {
+	if len(embedded.Releases) != 9 || embedded.Changes != 62 {
 		t.Fatalf("embedded report: releases=%d changes=%d", len(embedded.Releases), embedded.Changes)
 	}
 }

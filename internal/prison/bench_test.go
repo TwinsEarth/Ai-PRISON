@@ -27,7 +27,7 @@ func BenchmarkRunScenarioAFileStore(b *testing.B) {
 	b.ReportAllocs()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		dir := b.TempDir()
+		dir := tempDir(b)
 		fs, err := store.NewFileStore(dir, store.Options{SegmentSize: 64})
 		if err != nil {
 			b.Fatal(err)

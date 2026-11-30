@@ -46,7 +46,10 @@ func (g *Governance) EvaluateRehabilitation(sentenceID string, res RehabResult) 
 	var order *RestorationOrder
 
 	if res.Passed {
-		_ = transition(s.Status, domain.SentenceCompleted)
+		if err := transition(s.Status, domain.SentenceCompleted); err != nil {
+			g.mu.Unlock()
+			return nil, nil, err
+		}
 		s.Status = domain.SentenceCompleted
 		if s.Level.CanRecover() {
 			prof, _ := s.Level.Profile()
@@ -68,11 +71,19 @@ func (g *Governance) EvaluateRehabilitation(sentenceID string, res RehabResult) 
 			g.mu.Unlock()
 			return nil, nil, ErrCannotEscalate
 		}
-		_ = transition(s.Status, domain.SentenceUpgraded)
+		if err := transition(s.Status, domain.SentenceUpgraded); err != nil {
+			g.mu.Unlock()
+			return nil, nil, err
+		}
 		s.Status = domain.SentenceUpgraded
+		// Re-enforce at the new level. If that edge were illegal the sentence
+		// would be stranded in "upgraded"; roll the level back and refuse.
+		if err := transition(s.Status, domain.SentenceEnforcing); err != nil {
+			s.Status = domain.SentenceEnforcing
+			g.mu.Unlock()
+			return nil, nil, err
+		}
 		s.Level = target
-		// Re-enforce at the new level.
-		_ = transition(s.Status, domain.SentenceEnforcing)
 		s.Status = domain.SentenceEnforcing
 	}
 	newLevel := s.Level

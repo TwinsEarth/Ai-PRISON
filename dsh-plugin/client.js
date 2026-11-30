@@ -19,6 +19,9 @@ window.__ModuleLoader__.load({
       en: {
         'panel.label': 'AI Prison',
         'panel.version': 'AI Prison v{version}',
+        'community.counts': 'online {online} · installs {installs}',
+        'community.pending': 'online — · installs —',
+        'community.title': 'Reported to the public AI Prison counter; disable with communityStats: false',
         'page.title': 'AI Prison',
         'page.subtitle': 'Graduated capability deprivation for agents. Every backend is simulated.',
         'matrix.title': 'L0–L5 grading matrix',
@@ -120,6 +123,7 @@ window.__ModuleLoader__.load({
         'crashPlan.step.revert-changed': 'L2 also close plugins changed since the clean baseline',
         'crashPlan.step.safe-mode': 'L3 safe mode: keep the clean baseline, close newer plugins',
         'crashPlan.last': 'last plan {at} · {target} · {applied}',
+        'crashPlan.fallbackTarget': 'unattributed → {fallback}{reason}',
         'crashPlan.applied': 'applied',
         'crashPlan.notApplied': 'not applied',
         'memoryTier.ok': 'Normal',
@@ -137,6 +141,9 @@ window.__ModuleLoader__.load({
       zh: {
         'panel.label': 'AI Prison',
         'panel.version': 'AI Prison v{version}',
+        'community.counts': '在线 {online} · 安装 {installs}',
+        'community.pending': '在线 — · 安装 —',
+        'community.title': '来自 AI Prison 公共计数服务；可用 communityStats: false 关闭上报',
         'page.title': 'AI Prison · AI 监狱',
         'page.subtitle': '面向 AI Agent 的分级能力剥夺与行为矫正；所有后端均为内存模拟。',
         'matrix.title': 'L0–L5 分级矩阵',
@@ -206,7 +213,7 @@ window.__ModuleLoader__.load({
         'watchdog.heap6gOff': '请求下次启动使用 6GB 堆',
         'watchdog.heap6gOn': '取消 6GB 堆请求',
         'watchdog.heap6gPending': '已写入 watchdog 状态目录；需要外部启动器消费（当前未安装）。',
-        'watchdog.pendingBoot': '已写入 pending-boot 计划（{level}），但当前未安装外部消费器：只有本次运行内的进程内隔离生效，下次启动需人工处理。',
+        'watchdog.pendingBoot': '已写入 pending-boot 计划（{level}）：下次启动时看门狗自动恢复隔离（48 小时内有效，超期自动作废）。',
         'watchdog.pendingBootConsumer': '消费器：{consumer}',
         'watchdog.disabled': 'watchdog 行未启用，暂时无法观察内存。',
         'watchdog.heap': '已用堆',
@@ -238,6 +245,7 @@ window.__ModuleLoader__.load({
         'crashPlan.step.revert-changed': 'L2 同时关闭干净基线之后变更的插件',
         'crashPlan.step.safe-mode': 'L3 安全模式：保留干净基线，关闭所有新增插件',
         'crashPlan.last': '最近计划 {at} · {target} · {applied}',
+        'crashPlan.fallbackTarget': '归因为空 → {fallback}{reason}',
         'crashPlan.applied': '已执行',
         'crashPlan.notApplied': '未执行',
         'memoryTier.ok': '正常',
@@ -383,10 +391,64 @@ window.__ModuleLoader__.load({
     const MEMORY_TIER_KEYS = { ok: 'memoryTier.ok', warn: 'memoryTier.warn', throttle: 'memoryTier.throttle', close: 'memoryTier.close', uninstall: 'memoryTier.uninstall', 'all-third-party': 'memoryTier.all-third-party' }
     const CRASH_STEP_KEYS = { 'isolate-target': 'crashPlan.step.isolate-target', 'revert-changed': 'crashPlan.step.revert-changed', 'safe-mode': 'crashPlan.step.safe-mode' }
 
+    /**
+     * Poll `fn` every `ms`, but only while the document is visible.
+     *
+     * Before this hook both pollers (status 20s, watchdog 15s) ran as bare
+     * setInterval calls, so a hidden or minimised host window kept issuing
+     * requests around the clock for a panel nobody was looking at. While
+     * hidden the interval keeps ticking but skips the call; when the document
+     * becomes visible again the poller fires once immediately so the panel is
+     * never a full interval stale after the user comes back.
+     */
+    function usePolling(fn, ms) {
+      React.useEffect(() => {
+        const hidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden'
+        if (!hidden()) fn()
+        const timer = setInterval(() => {
+          if (hidden()) return
+          fn()
+        }, ms)
+        const onVisibilityChange = () => {
+          if (!hidden()) fn()
+        }
+        if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibilityChange)
+        return () => {
+          clearInterval(timer)
+          if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibilityChange)
+        }
+      }, [fn, ms])
+    }
+
     function Pill({ tone, text }) {
       const palette = { ok: C.ok.color, info: '#2563eb', warn: '#b45309', error: C.error.color }
       const color = palette[tone] || C.muted.color
       return h('span', { style: C.pill }, h('span', { style: { ...C.dot, background: color } }), h('span', null, text))
+    }
+
+    /** Compact counter: exact below ten thousand, one decimal above. */
+    function formatCount(value) {
+      if (!Number.isFinite(value)) return '—'
+      if (value >= 10000) return `${(value / 1000).toFixed(1)}k`
+      return String(Math.round(value))
+    }
+
+    /** Community counters beside the version pill; degrades to dashes. */
+    function CommunityBadge({ community }) {
+      const online = community ? Number(community.online) : NaN
+      const installs = community ? Number(community.installs) : NaN
+      const available = Boolean(community && community.available && Number.isFinite(online) && Number.isFinite(installs))
+      const text = available
+        ? t('community.counts', { online: formatCount(online), installs: formatCount(installs) })
+        : t('community.pending')
+      return h(
+        'span',
+        {
+          style: { ...C.pill, marginLeft: 0, cursor: 'default', opacity: available ? 1 : 0.55 },
+          title: t('community.title'),
+        },
+        text,
+      )
     }
 
     /** The version badge doubles as the anchor to the version-visibility card. */
@@ -680,7 +742,10 @@ window.__ModuleLoader__.load({
           crashPlan.lastPlan
             ? h('div', { style: { ...C.mono, fontSize: 11, marginTop: 4 } }, t('crashPlan.last', {
                 at: crashPlan.lastPlan.at || '—',
-                target: crashPlan.lastPlan.target || crashPlan.lastPlan.fallback || 'unattributed',
+                target: crashPlan.lastPlan.target
+                  || (crashPlan.lastPlan.fallback
+                      ? t('crashPlan.fallbackTarget', { fallback: crashPlan.lastPlan.fallback, reason: crashPlan.lastPlan.attributionReason ? ' (' + crashPlan.lastPlan.attributionReason + ')' : '' })
+                      : 'unattributed'),
                 applied: crashPlan.lastPlan.applied ? t('crashPlan.applied') : t('crashPlan.notApplied'),
               }))
             : null,
@@ -688,7 +753,8 @@ window.__ModuleLoader__.load({
         plans.length === 0 ? null : h('div', { style: { marginTop: 10 } },
           h('div', { style: { ...C.key, marginBottom: 4 } }, t('watchdog.plans')),
           plans.map((plan) => h('div', { key: plan.at, style: { ...C.mono, fontSize: 11.5, wordBreak: 'break-word' } },
-            plan.at + ' · ' + plan.level + ' · ' + (plan.target || 'unattributed') + (plan.inFlight ? ' (in-flight)' : '') + (plan.crash ? ' · ' + (plan.crash.oom ? 'OOM' : 'exit ' + plan.crash.hostExitCode) : ''))),
+            plan.at + ' · ' + plan.level + ' · ' + (plan.target
+              || (plan.fallback ? t('crashPlan.fallbackTarget', { fallback: plan.fallback, reason: plan.reason ? ' (' + plan.reason + ')' : '' }) : 'unattributed')) + (plan.inFlight ? ' (in-flight)' : '') + (plan.crash ? ' · ' + (plan.crash.oom ? 'OOM' : 'exit ' + plan.crash.hostExitCode) : ''))),
         ),
         watchdog.baseline ? h('p', { style: { ...C.muted, fontSize: 11.5, margin: '10px 0 0' } }, t('watchdog.baseline', { at: watchdog.baseline.at })) : null,
         watchdog.tamper ? h('p', { style: { ...C.muted, fontSize: 11.5, margin: '6px 0 0' } }, t('watchdog.tamper', { n: (watchdog.tamper.files || []).length, at: watchdog.tamper.lastCheckAt || '—', policy: watchdog.tamper.policy || '' })) : null,
@@ -997,14 +1063,11 @@ window.__ModuleLoader__.load({
           })
       }, [])
 
-      React.useEffect(() => {
-        load()
-        const timer = setInterval(load, 20000)
-        return () => {
-          clearInterval(timer)
-          if (statusAbort.current) statusAbort.current.abort()
-        }
-      }, [load])
+      React.useEffect(() => () => {
+        if (statusAbort.current) statusAbort.current.abort()
+      }, [])
+
+      usePolling(load, 20000)
 
       React.useEffect(() => {
         // The release history only changes with the packaged CLI, so read it once.
@@ -1034,14 +1097,11 @@ window.__ModuleLoader__.load({
           })
       }, [])
 
-      React.useEffect(() => {
-        refreshWatchdog()
-        const timer = setInterval(refreshWatchdog, 15000)
-        return () => {
-          clearInterval(timer)
-          if (watchdogAbort.current) watchdogAbort.current.abort()
-        }
-      }, [refreshWatchdog])
+      React.useEffect(() => () => {
+        if (watchdogAbort.current) watchdogAbort.current.abort()
+      }, [])
+
+      usePolling(refreshWatchdog, 15000)
 
       const runAction = React.useCallback(
         (action) => {
@@ -1075,6 +1135,7 @@ window.__ModuleLoader__.load({
           h('span', { style: { display: 'inline-flex' } }, h(PrisonIcon, { size: 26, active: true })),
           h('div', { style: { minWidth: 0 } }, h('h1', { style: C.title }, t('page.title')), h('p', { style: C.sub }, t('page.subtitle'))),
           h(VersionPill, { tone: cli && cli.found ? 'ok' : 'error', text: pillText, onClick: scrollToVersions }),
+          h(CommunityBadge, { community: data?.community }),
           h('button', { type: 'button', style: C.btn, onClick: load, disabled: loading }, loading ? t('action.loading') : t('action.refresh')),
         ),
         error

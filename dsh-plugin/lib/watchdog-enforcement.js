@@ -15,6 +15,8 @@ import { readJournalRecords } from './watchdog-core.js'
  */
 /** A single >=3000 MB plugin may not close the whole third-party set in one pass. */
 export const MAX_THIRD_PARTY_CLOSURES = 5
+/** Plans older than this are expired instead of consumed: a stale L3 plan must not keep disabling a plugin forever. */
+export const PENDING_BOOT_TTL_MS = 48 * 3600 * 1000
 
 export function createEnforcement({ watchdogState, refs, dataDir, journalDir, exemptions, appendIncident, persist }) {
   const inflight = new Map()
@@ -22,9 +24,13 @@ export function createEnforcement({ watchdogState, refs, dataDir, journalDir, ex
   let operationWindowUntil = 0
   let lastOperationAt = 0
 
+  function pendingBootFile() {
+    return path.join(dataDir, 'pending-boot.json')
+  }
+
   function writePendingBoot(payload) {
     try {
-      const file = path.join(dataDir, 'pending-boot.json')
+      const file = pendingBootFile()
       const rank = { L0: 0, L1: 1, L2: 2, L3: 3 }
       let previous = null
       try {
@@ -33,10 +39,70 @@ export function createEnforcement({ watchdogState, refs, dataDir, journalDir, ex
         previous = null
       }
       if (previous && (rank[previous.level] || 0) > (rank[payload.level] || 0)) return
-      fs.writeFileSync(file, JSON.stringify({ writtenAt: new Date().toISOString(), ...payload }, null, 2) + '\n')
+      // Normalise: a target can never be both disabled and kept. The crash
+      // path snapshots `keep` (the baseline) BEFORE disabling, so without this
+      // the written plan contradicted itself (same plugin in both lists).
+      const disable = [...new Set((payload.disable || []).filter(Boolean))]
+      const disableSet = new Set(disable)
+      const keep = [...new Set((payload.keep || []).filter((name) => name && !disableSet.has(name)))]
+      fs.writeFileSync(file, JSON.stringify({ writtenAt: new Date().toISOString(), ...payload, disable, keep }, null, 2) + '\n')
     } catch {
       // an external launcher reads this file; best effort
     }
+  }
+
+  /**
+   * Boot-time consumer for pending-boot.json. Until this existed the plan was
+   * write-only: six producers wrote it, nothing read it, and the live file on
+   * a host could sit there for days contradicting itself.
+   *
+   * - Fresh plan (<= PENDING_BOOT_TTL_MS): every `disable` target that is not
+   *   already quarantined is added to the quarantine registry so the existing
+   *   reapplyQuarantine() pass actually disables it this boot.
+   * - Stale plan: moved to pending-boot.expired.json and recorded as an
+   *   incident, so the UI stops presenting an L3 plan from last week as live.
+   *
+   * Returns { consumed: string[], expired: boolean } for the caller/test.
+   */
+  function consumePendingBoot() {
+    const file = pendingBootFile()
+    let plan = null
+    try {
+      plan = JSON.parse(fs.readFileSync(file, 'utf8'))
+    } catch {
+      return { consumed: [], expired: false }
+    }
+    const writtenAt = Date.parse(plan.writtenAt || '')
+    const stale = !Number.isFinite(writtenAt) || Date.now() - writtenAt > PENDING_BOOT_TTL_MS
+    if (stale) {
+      try {
+        fs.renameSync(file, path.join(dataDir, 'pending-boot.expired.json'))
+      } catch {
+        // best effort; the stale file will be re-expired on the next boot
+      }
+      appendIncident({
+        kind: 'pending-boot-expired',
+        detail: 'pending-boot.json 已过期（写入于 ' + (Number.isFinite(writtenAt) ? new Date(writtenAt).toISOString() : 'unknown') + '，超过 ' + Math.round(PENDING_BOOT_TTL_MS / 3600000) + ' 小时），已作废归档，不再按其隔离',
+      })
+      return { consumed: [], expired: true }
+    }
+    const consumed = []
+    for (const target of [...new Set((plan.disable || []).filter(Boolean))]) {
+      if (exemptions.has(target) || watchdogState.quarantine.has(target)) continue
+      watchdogState.quarantine.set(target, {
+        reason: plan.reason || 'pending-boot',
+        level: plan.level || 'L1',
+        at: new Date().toISOString(),
+        release: 'manual',
+        evidence: 'pending-boot 计划（写入于 ' + new Date(writtenAt).toISOString() + '）',
+        remediation: remediationFor(plan.reason || 'crash'),
+      })
+      consumed.push(target)
+    }
+    if (consumed.length > 0) {
+      appendIncident({ kind: 'pending-boot-consumed', detail: '启动时按 pending-boot.json 恢复隔离 ' + consumed.length + ' 个目标：' + consumed.join(', ') })
+    }
+    return { consumed, expired: false }
   }
 
   async function disableTarget(target, reason) {
@@ -368,5 +434,5 @@ export function createEnforcement({ watchdogState, refs, dataDir, journalDir, ex
     return operationWindows.some((window) => mtimeMs >= window.startedAt - 5000 && mtimeMs <= (window.settledAt || now) + 5000)
   }
 
-  return { onOperation, disableTarget, releaseTarget, disableMany, writePendingBoot, reapplyQuarantine, handleTamper, shouldIgnoreWrites, isWithinOperationWindow, enforceMemoryTiers }
+  return { onOperation, disableTarget, releaseTarget, disableMany, writePendingBoot, consumePendingBoot, reapplyQuarantine, handleTamper, shouldIgnoreWrites, isWithinOperationWindow, enforceMemoryTiers }
 }

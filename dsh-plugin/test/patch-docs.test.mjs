@@ -50,9 +50,13 @@ test('the loader comment and README describe the enforce-first behavior', () => 
 })
 
 test('README, package metadata, locale and market agree on the ten-tool surface', () => {
-  const toolsSource = fs.readFileSync(path.join(root, 'lib', 'tools.js'), 'utf8')
+  // Tool definitions live in lib/tool-definitions/*.js; tools.js only assembles.
+  const definitionsDir = path.join(root, 'lib', 'tool-definitions')
+  const toolsSource = [path.join(root, 'lib', 'tools.js'), ...fs.readdirSync(definitionsDir).filter((name) => name.endsWith('.js')).map((name) => path.join(definitionsDir, name))]
+    .map((file) => fs.readFileSync(file, 'utf8'))
+    .join('\n')
   const registered = [...new Set([...toolsSource.matchAll(/name: '(ai_prison_[a-z_]+)'/g)].map((match) => match[1]))].sort()
-  assert.equal(registered.length, 10, `tools.js registers ${registered.length} tools`)
+  assert.equal(registered.length, 10, `tool definitions register ${registered.length} tools`)
   assert.ok(registered.includes('ai_prison_versions'), 'the version-visibility tool is registered')
 
   const documented = [...new Set([...readme.matchAll(/\| `(ai_prison_[a-z_]+)` \|/g)].map((match) => match[1]))].sort()

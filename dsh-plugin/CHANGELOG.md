@@ -2,6 +2,49 @@
 
 All notable changes to `@twinsearth/ai-prison-dsh-plugin` are recorded here.
 
+## [2.0.0] — 2026-11-30
+
+### Added — community counters
+
+- The panel shows **online / installs** to the right of the version pill
+  (`在线 12 · 安装 340`, `online 12 · installs 340`). Counts come from a
+  read-only community endpoint through the local same-origin
+  `/api/ai-prison/status` route, with a 60 s client-side cache; when the service
+  is unreachable the badge renders `在线 — · 安装 —` at 55% opacity and the rest
+  of the panel is unaffected. `aiprison_status` deliberately does not carry the
+  counters, so the tool stays as fast as before.
+- `lib/community.js` posts a heartbeat every 6 hours with three fields: a
+  16-hex install id (SHA-256 of the plugin root plus hostname), the plugin
+  version and the platform. No paths, prompts, usernames or ledger content are
+  sent. `communityStats: false` or `communityEndpoint: 'off'` disables the
+  feature completely, and the timer is `unref`'d so it never holds the process
+  open.
+- The counter service (`ai-prison-stats`, Debian 12 + systemd, zero-dependency
+  Node) answers `POST /api/v1/heartbeat`, `GET /api/v1/stats` and
+  `GET /healthz`; "online" means seen within 15 minutes, "installs" counts
+  distinct ids, and the state file holds only id / version / platform /
+  timestamps.
+
+### Fixed — packaging (P0)
+
+- `files` only listed `lib/*.js`, so the nine `lib/tool-definitions/*.js`
+  modules added by the tools split never entered the tarball while
+  `lib/tools.js` imported all of them — the published 1.9.9 package would have
+  failed at import time. `files` now carries `lib/tool-definitions/*.js`; the
+  packed file count goes 52 → **61**.
+- `test/manifest.test.mjs` gains `every shipped lib module survives the files
+  globs`: it compiles the `files` globs into a matcher and walks every
+  `lib/**/*.js|.mjs`, so a future subdirectory cannot silently ship half a
+  package again.
+
+### Changed — version line
+
+- The plugin moves to **2.0.0**, and the standalone CLI package
+  `@twinsearth/aiprison` moves to **2.0.0** with it; the bundled CLI reports
+  `aiprison 2.0.0`.
+- `aiprison versions` adds the 2.0.0 row: 9 releases and 62 audience-visible
+  changes (user 16 / ops 18 / dev 28).
+
 ## [1.9.9] — 2026-11-29
 
 ### Changed — version visibility placement
@@ -20,8 +63,11 @@ All notable changes to `@twinsearth/ai-prison-dsh-plugin` are recorded here.
 - `go vet -work ./...` and `go test -work ./...` PASS across 15 packages.
 - Plugin suite 178/178 PASS; coverage 85.72% lines / 79.45% branches / 84.30%
   functions.
-- `release-check` 11/11; `npm pack` ships 52 files, 9.39 MB compressed /
-  22.58 MB unpacked.
+- `release-check` 11/11; `npm pack` ships 52 files. The published GitHub /
+  npm tarball (CI build, Go 1.24) is **7.79 MB compressed / 18.98 MB unpacked**
+  (7,794,296 B, SHA256 `f16aff02…1ee641`); the local Go 1.27 pack measures
+  9.39 MB / 22.58 MB for the same 52 files — a toolchain difference, not a
+  file-list one.
 
 ## [1.9.8] — 2026-11-29
 

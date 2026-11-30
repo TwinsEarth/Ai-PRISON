@@ -198,7 +198,19 @@ check('packaged text carries no secrets', () => {
 })
 
 check('every JavaScript module parses', () => {
-  const files = ['index.js', 'client.js', ...fs.readdirSync(path.join(pluginRoot, 'lib')).map((name) => path.join('lib', name))]
+  // Walk lib/ recursively and check files only: `lib/tool-definitions` is a
+  // directory, and `node --check` on a directory reports MODULE_NOT_FOUND.
+  const modules = []
+  const collect = (relative) => {
+    const absolute = path.join(pluginRoot, relative)
+    for (const entry of fs.readdirSync(absolute, { withFileTypes: true })) {
+      const child = path.join(relative, entry.name)
+      if (entry.isDirectory()) collect(child)
+      else if (/\.(?:js|mjs)$/.test(entry.name)) modules.push(child)
+    }
+  }
+  collect('lib')
+  const files = ['index.js', 'client.js', 'watchdog.js', ...modules]
   for (const relative of files) {
     const run = spawnSync(process.execPath, ['--check', path.join(pluginRoot, relative)], { encoding: 'utf8' })
     if (run.status !== 0) throw new Error(`${relative}: ${run.stderr.trim()}`)

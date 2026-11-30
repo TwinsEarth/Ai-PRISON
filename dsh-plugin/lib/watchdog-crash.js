@@ -114,11 +114,21 @@ export function createCrash({ watchdogState, logsDir, journalDir, refs, exemptio
       const rest = targets.filter((target) => target !== plan.target)
       if (rest.length > 0) disabled.push(...(await enforcement.disableMany(rest, 'crash-' + plan.level)))
       plan.applied = disabled.length > 0
-      if (targets.length > 0) {
+      // Always persist the plan when it carries a degradation intent, even if
+      // no target could be isolated (no baseline, or everything exempt). Before
+      // this the file was only written when targets were non-empty, so an
+      // unattributed crash with nothing to close left the panel showing a bare
+      // `unattributed` with no record of which policy was chosen or why.
+      if (targets.length > 0 || plan.fallback) {
         enforcement.writePendingBoot({
           level: plan.level,
           reason: 'crash',
           attribution: plan.target || null,
+          // The fallback policy and the attributor's own explanation travel
+          // with the plan so that an empty attribution reads as "degraded by
+          // policy X because Y" instead of a bare null.
+          fallback: plan.fallback || null,
+          attributionReason: plan.reason || null,
           disable: [...new Set(targets)],
           keep,
         })
@@ -128,9 +138,15 @@ export function createCrash({ watchdogState, logsDir, journalDir, refs, exemptio
         kind: 'crash-enforced',
         level: plan.level,
         target: plan.target || null,
+        fallback: plan.fallback || null,
+        attributionReason: plan.reason || null,
         detail: targets.length > 0
-          ? '已按 ' + plan.level + ' 隔离 ' + disabled.length + ' 个目标（pending-boot.json 供外部包装器下次启动前使用）'
-          : '降级计划 ' + plan.level + '：无归因且无可隔离目标，仅记录',
+          ? (plan.target
+              ? '已按 ' + plan.level + ' 隔离 ' + disabled.length + ' 个目标，归因 ' + plan.target + '（pending-boot.json 供下次启动前使用）'
+              : '归因为空，按 ' + (plan.fallback || 'observe-only') + ' 策略降级：' + (plan.reason || '无候选') + '，隔离 ' + disabled.length + ' 个变更目标（pending-boot.json 供下次启动前使用）')
+          : (plan.fallback
+              ? '归因为空，按 ' + plan.fallback + ' 策略降级：' + (plan.reason || '无候选') + '，无可隔离目标（无基线或全部豁免），已记录 pending-boot.json'
+              : '降级计划 ' + plan.level + '：无归因且无可隔离目标，仅记录'),
       })
       persist(true)
     } catch (error) {
