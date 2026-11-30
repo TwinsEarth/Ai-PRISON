@@ -155,6 +155,18 @@ var versionVisibility = []visibilityRelease{
 			{Kind: "changed", Area: "release", Title: "主线进入 2.0.0，独立 CLI 包 @twinsearth/aiprison 同步 2.0.0", Audiences: []string{audienceUser, audienceOps, audienceDev}},
 		},
 	},
+	{
+		Version:  "2.0.2",
+		Date:     "2026-11-30",
+		Headline: "三计数在线口径与租约心跳",
+		Changes: []visibilityChange{
+			{Kind: "added", Area: "panel", Title: "版本号旁改为「当前在线 · 7日活跃 · 历史安装数」三个计数", Detail: "在线=399 分钟租约内；7日=最近 7 天有上报；安装=历史累计安装事件（重装重复计数）。取数失败逐项显示 —。", Audiences: []string{audienceUser}},
+			{Kind: "changed", Area: "community", Title: "心跳改为 399 分钟租约 + 3 小时广播周期：排队、随机时刻、三次补投、过期归零", Detail: "服务端为每台机器在周期 55%–95% 区间分配回执时刻，未回执按 4 分钟窗口补投三次，仍未回执则放回队列；客户端启动后 1–11 秒随机领租约，400 分钟无成功续约则由看门狗随机重连。", Audiences: []string{audienceUser, audienceOps}},
+			{Kind: "changed", Area: "community", Title: "安装数按安装事件累计：安装目录写入 .install-token，重装即换 token 再计一次", Detail: "不做机器校验，一台机器反复安装反复计数；目录只读时降级为路径哈希，此时重装不再增加。", Audiences: []string{audienceUser, audienceOps}},
+			{Kind: "added", Area: "ops", Title: "统计服务源码与部署说明入库 stats-service/，服务端状态升级为 v2 并兼容迁移 v1 状态文件", Audiences: []string{audienceOps, audienceDev}},
+			{Kind: "fixed", Area: "release", Title: "修复 15 分钟在线窗口与 6 小时心跳错位导致面板长期显示在线 0", Audiences: []string{audienceUser, audienceOps}},
+		},
+	},
 }
 
 type semver struct{ major, minor, patch int }

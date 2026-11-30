@@ -1,49 +1,39 @@
-# AI Prison DSH plugin v2.0.0
+# AI Prison DSH plugin v2.0.2
 
-**Summary**: Community counters beside the version badge — how many installs exist and how many are online right now — plus the packaging fix that makes 2.0.0 installable at all.
+**Summary**: The panel now reports three separate counters — **online**, **active in the last 7 days**, and **historical installs** — and heartbeats move to a 399-minute lease renewed on a staggered 3-hour cycle. The 15-minute online window that made the counter read `0` most of the time is gone; reinstalling now counts as a new install.
 
-## Added — online / installs in the panel
+## Added — three counters in the panel
 
-- The header now renders a second pill to the right of the version badge:
-  `在线 12 · 安装 340` (`online 12 · installs 340`). It is a plain `<span>`, not
-  a button, so it never competes with the version badge's jump action.
-- Counts are read through the panel's own origin
-  (`GET /api/ai-prison/status` → `community`), cached for 60 s with a 3 s
-  timeout. An unreachable service degrades to `在线 — · 安装 —` at 55% opacity;
-  no other card changes state.
-- `aiprison_status` does **not** carry the counters, so the tool keeps its
-  previous latency. Only the panel asks for `withCommunity: true`.
-- `lib/community.js` sends a heartbeat every 6 hours: a 16-hex install id
-  (`sha256(pluginRoot|hostname)` truncated), the plugin version and the
-  platform. Nothing else leaves the machine, and the timer is `unref`'d. Opt out
-  with `communityStats: false` or `communityEndpoint: 'off'`.
-- New public counter service at `http://106.53.197.47/ai-prison-stats`
-  (`POST /api/v1/heartbeat`, `GET /api/v1/stats`, `GET /healthz`). Online means
-  seen within 15 minutes; installs counts distinct ids; the persisted state
-  keeps only id / version / platform / timestamps.
+- The header pill renders `在线 12 · 7日 87 · 安装 340` (`online 12 · 7d 87 · installs 340`):
+  - **在线 / online**: installs whose 399-minute lease has not expired.
+  - **7日 / active 7d**: installs seen at least once in the last seven days.
+  - **安装 / installs**: a monotonic counter incremented on every new installation event; reinstalling counts again, and there is no machine fingerprinting.
+- Counts come from the same read-only `GET /api/ai-prison/status` route, cached 60 s. A missing value renders `—` instead of `0`; an older service without `active7d` also renders `—` for that field.
+- Opt out with `communityStats: false` or `communityEndpoint: 'off'`.
 
-## Fixed — the tarball that would not import (P0)
+## Changed — lease protocol
 
-`dsh-plugin/package.json` listed only `lib/*.js` under `files`. The tools split
-in 1.9.9 added nine modules under `lib/tool-definitions/`, all imported by
-`lib/tools.js`, so the **published** package would have failed on first import
-even though the working tree passed every test. `files` now includes
-`lib/tool-definitions/*.js`; `npm pack` reports **61 files** instead of 52.
+The previous model renewed every 6 hours but defined "online" as seen within 15 minutes, so the counter was only non-zero for 15 minutes after each boot. The new protocol is a 399-minute lease:
 
-`test/manifest.test.mjs` gains a permanent gate
-(`every shipped lib module survives the files globs`): the `files` globs are
-compiled into a matcher and every `lib/**/*.js|.mjs` must match, so the next
-subdirectory cannot ship half a package.
+- The server assigns every install a random reply slot inside the 55%–95% span of a 3-hour cycle, so renewals do not land in the same second.
+- A missed slot is retried three times inside a 4-minute randomized window; after the third miss the install goes back into the queue for the next cycle.
+- A client picks up its first lease 1–11 s after boot, sleeps until `nextPollAfterMs` (±2% jitter), retries failures at 5 / 15 / 45 s, and a watchdog reconnects within 1–60 s after 400 minutes without a successful renewal. Every timer is `unref`'d.
+
+## Changed — installs are installation events
+
+- First run in an installed tree writes `.install-token` (random 16 hex, atomic `wx`, read back on `EEXIST`). Replacing the directory creates a new token, so a reinstall increments the counter.
+- A read-only install tree falls back to `sha256(pluginRoot|hostname)`, where reinstalls do not increment — the only degradation of the new semantics.
+- `.install-token` is git-ignored and outside the published `files` globs.
+
+## Added — service source in the repository
+
+`stats-service/` now ships the zero-dependency Node service (`server.js`, `README.md`) with the v2 state schema (`installCount`, `expiresAt`, `slotAt`) and an automatic v1 → v2 migration on start. Endpoints: `POST /api/v1/heartbeat`, `GET /api/v1/stats`, `GET /healthz`.
 
 ## Changed — version line
 
-- Plugin **2.0.0**, bundled CLI **`aiprison 2.0.0`**, standalone package
-  `@twinsearth/aiprison@2.0.0`.
-- `aiprison versions` adds the 2.0.0 row: 9 releases, 62 audience-visible
-  changes (user 16 / ops 18 / dev 28). The embeddable report now ends at 2.0.0.
+- Plugin **2.0.2**, bundled CLI **`aiprison 2.0.2`**, standalone package `@twinsearth/aiprison@2.0.2`.
+- `aiprison versions` adds the 2.0.2 row: 10 releases, 71 audience-visible changes (user 20 / ops 22 / dev 29). The embeddable report now ends at 2.0.2.
 
 ## Verification
 
-Filled in from the release run: Go packages, plugin suite, coverage,
-`release-check`, artifact sizes and SHA256 are recorded in the release body of
-`dsh-plugin-v2.0.0` and in `VERIFICATION/` of the delivery folder.
+Filled in from the release run: Go packages, plugin suite, `release-check`, artifact sizes and SHA256 are recorded in the release body of `dsh-plugin-v2.0.2` and in `VERIFICATION/` of the delivery folder.

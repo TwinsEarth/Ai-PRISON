@@ -4,6 +4,20 @@ All notable changes to AI Prison are documented in this file. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/), and the
 project follows [semver](https://semver.org/).
 
+## [2.0.2] - 2026-11-30
+
+### Added
+- 面板版本号旁改为三个计数：**当前在线 · 7日活跃 · 历史安装数**（`在线 12 · 7日 87 · 安装 340`）。在线 = 399 分钟租约内；7 日活跃 = 最近 7 天有上报；历史安装数 = 安装事件累计（重装重复计数，不做机器校验）。
+- `stats-service/`：零依赖 Node 统计服务源码与部署说明入库，状态文件升级为 v2（`installCount`、`expiresAt`、`slotAt`），启动时自动迁移 v1。
+
+### Changed
+- 心跳协议从「6 小时一次 + 15 分钟在线窗口」改为 **399 分钟租约 + 3 小时广播周期**：服务端为每台机器在周期 55%–95% 区间分配随机回执时刻，未回执按 4 分钟窗口补投最多三次，仍未回执则放回队列；客户端启动后 1–11 秒随机领租约，按 `nextPollAfterMs` 回执并加 ±2% 抖动，400 分钟无成功续约由看门狗随机重连。
+- 安装标识从「机器路径哈希」改为 **安装事件 token**：安装目录首次运行写入 `.install-token`（`wx` 原子创建），重装替换目录即换 token 再计一次；目录只读时降级为路径哈希。
+- `aiprison versions` 数据集延伸到 2.0.2：10 个版本、71 条受众可见变化（user 20 / ops 22 / dev 29）。
+
+### Fixed
+- 修复 15 分钟在线窗口与 6 小时心跳错位导致面板在线数除启动后 15 分钟外恒为 0。
+
 ## [2.0.0] - 2026-11-30
 
 ### Changed

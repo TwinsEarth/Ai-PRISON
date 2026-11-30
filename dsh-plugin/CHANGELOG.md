@@ -2,6 +2,43 @@
 
 All notable changes to `@twinsearth/ai-prison-dsh-plugin` are recorded here.
 
+## [2.0.2] — 2026-11-30
+
+### Added — three counters
+
+- The header pill now carries **online / active 7d / installs**
+  (`在线 12 · 7日 87 · 安装 340`): `online` counts ids whose 399-minute lease has
+  not expired, `active7d` counts ids seen in the last seven days, and `installs`
+  is a monotonic counter of installation events. A missing value renders `—`
+  rather than `0`; a missing `active7d` field from an older service also
+  renders `—`.
+- `stats-service/` (zero-dependency Node, Debian 12 + systemd) is now part of
+  the repository, with the v2 state schema (`installCount`, `expiresAt`,
+  `slotAt`) and an automatic v1 → v2 migration on start.
+
+### Changed — lease protocol
+
+- Heartbeats move from "every 6 hours, 15-minute online window" to a
+  **399-minute lease plus a 3-hour broadcast cycle**. The server assigns each
+  install a random reply slot in the 55%–95% span of the cycle, retries a missed
+  slot three times inside a 4-minute window, then puts the install back into the
+  queue for the next cycle. The client picks up its first lease 1–11 s after
+  boot, honours `nextPollAfterMs` with ±2% jitter, retries failures at 5 / 15 /
+  45 s, and a watchdog reconnects within 1–60 s after 400 minutes without a
+  successful renewal. All timers are `unref`'d.
+- Install identity is now an **installation-event token**: the first run in an
+  installed tree writes `.install-token` (atomic `wx`, read back on `EEXIST`),
+  so reinstalling into a fresh directory counts again. A read-only tree falls
+  back to the old path hash, where reinstalls do not increment.
+- `aiprison versions` adds the 2.0.2 row: 10 releases and 71 audience-visible
+  changes (user 20 / ops 22 / dev 29).
+
+### Fixed
+
+- The 15-minute online window could never line up with the 6-hour heartbeat, so
+  the panel showed `0` online except for 15 minutes after each boot. The lease
+  model removes that mismatch.
+
 ## [2.0.0] — 2026-11-30
 
 ### Added — community counters

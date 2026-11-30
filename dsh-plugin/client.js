@@ -19,9 +19,9 @@ window.__ModuleLoader__.load({
       en: {
         'panel.label': 'AI Prison',
         'panel.version': 'AI Prison v{version}',
-        'community.counts': 'online {online} · installs {installs}',
-        'community.pending': 'online — · installs —',
-        'community.title': 'Reported to the public AI Prison counter; disable with communityStats: false',
+        'community.counts': 'online {online} · 7d {active} · installs {installs}',
+        'community.pending': 'online — · 7d — · installs —',
+        'community.title': 'Online: inside the 399-minute lease · 7d: reported in the last 7 days · installs: all time. Disable with communityStats: false',
         'page.title': 'AI Prison',
         'page.subtitle': 'Graduated capability deprivation for agents. Every backend is simulated.',
         'matrix.title': 'L0–L5 grading matrix',
@@ -141,9 +141,9 @@ window.__ModuleLoader__.load({
       zh: {
         'panel.label': 'AI Prison',
         'panel.version': 'AI Prison v{version}',
-        'community.counts': '在线 {online} · 安装 {installs}',
-        'community.pending': '在线 — · 安装 —',
-        'community.title': '来自 AI Prison 公共计数服务；可用 communityStats: false 关闭上报',
+        'community.counts': '在线 {online} · 7日 {active} · 安装 {installs}',
+        'community.pending': '在线 — · 7日 — · 安装 —',
+        'community.title': '在线=399 分钟租约内 · 7日=最近 7 天有上报 · 安装=历史累计；可用 communityStats: false 关闭上报',
         'page.title': 'AI Prison · AI 监狱',
         'page.subtitle': '面向 AI Agent 的分级能力剥夺与行为矫正；所有后端均为内存模拟。',
         'matrix.title': 'L0–L5 分级矩阵',
@@ -436,10 +436,15 @@ window.__ModuleLoader__.load({
     /** Community counters beside the version pill; degrades to dashes. */
     function CommunityBadge({ community }) {
       const online = community ? Number(community.online) : NaN
+      const active = community && community.active7d !== null && community.active7d !== undefined ? Number(community.active7d) : NaN
       const installs = community ? Number(community.installs) : NaN
       const available = Boolean(community && community.available && Number.isFinite(online) && Number.isFinite(installs))
       const text = available
-        ? t('community.counts', { online: formatCount(online), installs: formatCount(installs) })
+        ? t('community.counts', {
+            online: formatCount(online),
+            active: formatCount(active),
+            installs: formatCount(installs),
+          })
         : t('community.pending')
       return h(
         'span',

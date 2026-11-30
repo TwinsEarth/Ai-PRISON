@@ -1,6 +1,6 @@
 {
   "name": "@twinsearth/ai-prison-dsh-plugin",
-  "version": "2.0.0",
+  "version": "2.0.2",
   "description": "AI Prison for DSH: ten governance tools wrapping the aiprison CLI (levels, status, watchdog status, demo, drill, inspect, verify, repair-tail, watchdog bridge, version visibility) plus a panel for the L0–L5 matrix, the audit-chain state and what each release changed. The CLI ships bundled for Windows, macOS and Linux; every capability-removal backend stays simulated.",
   "type": "module",
   "main": "index.js",

@@ -19,7 +19,7 @@ export function buildVersionsTool(kit) {
       },
       to: {
         type: 'string',
-        description: 'Newest release to include, e.g. 2.0.0. Default: the current release.',
+        description: 'Newest release to include, e.g. 2.0.2. Default: the current release.',
       },
       audience: {
         type: 'string',

@@ -165,16 +165,16 @@ test('MemoryCard derives the band from watchdog.waterline, never from heap perce
 
 test('the community counters sit beside the version pill and degrade to dashes', async () => {
   const online = await loadPanel({
-    seed: { 'PrisonPage#0': { pluginVersion: '2.0.0', cli: { found: true, version: '2.0.0' }, community: { available: true, online: 7, installs: 1234 } } },
+    seed: { 'PrisonPage#0': { pluginVersion: '2.0.0', cli: { found: true, version: '2.0.0' }, community: { available: true, online: 7, active7d: 312, installs: 1234 } } },
   })
   const tree = online.renderPage()
   assert.ok(walk(tree).components.includes('CommunityBadge'), 'the counter badge is rendered next to the pill')
-  assert.match(textOf(tree), /在线 7 · 安装 1234/)
+  assert.match(textOf(tree), /在线 7 · 7日 312 · 安装 1234/)
 
   const offline = await loadPanel({
     seed: { 'PrisonPage#0': { pluginVersion: '2.0.0', cli: { found: false }, community: { available: false, online: null, installs: null } } },
   })
-  assert.match(textOf(offline.renderPage()), /在线 — · 安装 —/)
+  assert.match(textOf(offline.renderPage()), /在线 — · 7日 — · 安装 —/)
 })
 
 test('the sidebar entry is an icon-only registration with a label function', async () => {
