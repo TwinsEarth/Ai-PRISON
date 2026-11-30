@@ -13,7 +13,7 @@ npm install -g @twinsearth/aiprison
 On install, a platform binary matching your OS/arch is downloaded from the
 public GitHub Release (sha256-verified against `checksums.txt`). If you are
 offline, the binary is skipped with a clear warning — `npm install` still
-succeeds; install it later from <https://github.com/TwinsEarth/ai-prison/releases/latest>.
+succeeds; install it later from <https://github.com/TwinsEarth/Ai-PRISON/releases/latest>.
 
 ## Usage
 
@@ -36,7 +36,7 @@ aiprison repair-tail --data-dir DIR
 | windows | amd64, arm64        | `aiprison_windows_<arch>.zip`      |
 
 Other platforms: build from source — see the
-[repository README](https://github.com/TwinsEarth/ai-prison).
+[repository README](https://github.com/TwinsEarth/Ai-PRISON).
 
 ## Capability boundary
 
@@ -48,4 +48,4 @@ isolation enforcement is not.
 
 ## License
 
-MIT — see the bundled `LICENSE` and <https://github.com/TwinsEarth/ai-prison>.
+MIT — see the bundled `LICENSE` and <https://github.com/TwinsEarth/Ai-PRISON>.

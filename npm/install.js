@@ -7,7 +7,7 @@
  * Failure modes (offline, asset not yet published, unsupported platform) all
  * print a clear warning and EXIT 0 — `npm install` must never block because
  * the Go binary could not be fetched. The user can install the binary later
- * from https://github.com/TwinsEarth/ai-prison/releases/latest.
+ * from https://github.com/TwinsEarth/Ai-PRISON/releases/latest.
  */
 'use strict';
 
@@ -18,7 +18,7 @@ const https = require('node:https');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 
-const BASE = 'https://github.com/TwinsEarth/ai-prison/releases/download/v1.0.0/';
+const BASE = 'https://github.com/TwinsEarth/Ai-PRISON/releases/download/v2.0.0/';
 
 function warn(msg) {
   console.warn(`[aiprison] ${msg}`);
@@ -83,7 +83,7 @@ async function main() {
   let assetBuf;
   let sumsText;
   try {
-    warn(`downloading ${asset} (release v1.0.0) ...`);
+    warn(`downloading ${asset} (release v2.0.0) ...`);
     assetBuf = await fetch(BASE + asset);
     sumsText = (await fetch(BASE + 'checksums.txt')).toString('utf8');
   } catch (e) {

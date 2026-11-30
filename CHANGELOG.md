@@ -4,6 +4,15 @@ All notable changes to AI Prison are documented in this file. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/), and the
 project follows [semver](https://semver.org/).
 
+## [2.0.0] - 2026-11-30
+
+### Changed
+- CLI 版本线与插件主线对齐到 **2.0.0**；六平台构建的 commit stamp 为 `dsh-plugin-v2.0.0`，`aiprison version -v` 同时报告 `aiprison 2.0.0`、commit 与构建时间。
+- `aiprison versions` 数据集延伸到 2.0.0：9 个版本、62 条受众可见变化（user 16 / ops 18 / dev 28），`--format text|json|markdown|html` 四种渲染同步。
+
+### Fixed
+- 收口 1.9.x 期间只在插件工作树里落地的修复：governance 九处 `transition()` 错误传播、`failclosed_test.go` 失败闭合回归、store 基准的 `AIPRISON_TEST_DIR` 逃生口、以及 `lib/tool-definitions/*` 的工具拆分（拆分后 `files` 未包含子目录，已由 2.0.0 修复）。
+
 ## [1.0.9] - 2026-10-30
 
 ### Fixed
