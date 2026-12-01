@@ -80,7 +80,7 @@ func runCLI(argv []string) int {
 //
 // The defaults are what `go run` / `go build` without injection prints.
 var (
-	version   = "2.0.2"
+	version   = "2.0.3"
 	commit    = "unknown"
 	buildTime = "unknown"
 )

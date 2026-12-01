@@ -4,6 +4,15 @@ All notable changes to AI Prison are documented in this file. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/), and the
 project follows [semver](https://semver.org/).
 
+## [2.0.3] - 2026-12-01
+
+### Fixed
+- macOS/Linux 安装后内置 CLI 缺少可执行位：npm 包在 Windows 打包，tar 内所有文件都是 0644，`spawn` 直接 EACCES，面板报「捆绑 CLI 尚未响应」「CLI 未就绪」，并把本来完好的审计链误报为校验失败。`lib/cli.js` 解析内置二进制时检查 `X_OK`，缺失即 `chmod 0755`；只读目录仍由 `runCli` 报出真实 EACCES。Windows 不受影响。
+- 2.0.2 的账本与数据目录没有损坏：同一目录 `verify` 返回 `INTEGRITY OK — 157 records`，此前失败只是 CLI 没有启动。
+
+### Added
+- `test/cli.test.mjs` 增加 0644 → 0755 回归用例，Linux CI 覆盖自愈路径。
+
 ## [2.0.2] - 2026-11-30
 
 ### Added

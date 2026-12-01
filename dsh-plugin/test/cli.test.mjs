@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
 import test from 'node:test'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -37,6 +39,22 @@ test('resolveCli reports a readable reason when nothing resolves', () => {
 test('resolveDataDir defaults to the working directory', () => {
   assert.equal(resolveDataDir({ cwd: path.join(pluginRoot, 'w') }), path.join(pluginRoot, 'w', '.ai-prison'))
   assert.equal(resolveDataDir({ config: { dataDir: '/tmp/ledger' }, cwd: '/tmp/w' }), '/tmp/ledger')
+})
+
+test('a bundled CLI without the executable bit gets it restored', { skip: process.platform === 'win32' }, () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aiprison-mode-'))
+  try {
+    const dir = path.join(root, 'bin', 'macos-arm64')
+    fs.mkdirSync(dir, { recursive: true })
+    const file = path.join(dir, 'aiprison')
+    fs.writeFileSync(file, '#!/bin/sh\nexit 0\n')
+    fs.chmodSync(file, 0o644)
+    const found = bundledCliPath({ platform: 'darwin', arch: 'arm64', root })
+    assert.equal(found, file)
+    assert.notEqual(fs.statSync(file).mode & 0o111, 0, 'expected the executable bit to be restored')
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+  }
 })
 
 test('the bundled CLI answers version and levels', async () => {

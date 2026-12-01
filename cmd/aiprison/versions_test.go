@@ -11,8 +11,8 @@ import (
 // TestVersionVisibilityDatasetIsWellFormed is the gate that keeps the compiled
 // table honest: ordered versions, real dates, known audiences and no empty rows.
 func TestVersionVisibilityDatasetIsWellFormed(t *testing.T) {
-	if len(versionVisibility) < 10 {
-		t.Fatalf("expected at least 10 releases (1.9.2..2.0.2), got %d", len(versionVisibility))
+	if len(versionVisibility) < 11 {
+		t.Fatalf("expected at least 11 releases (1.9.2..2.0.3), got %d", len(versionVisibility))
 	}
 	previous := semver{}
 	for index, release := range versionVisibility {
@@ -52,7 +52,7 @@ func TestVersionVisibilityDatasetIsWellFormed(t *testing.T) {
 			}
 		}
 	}
-	if got := sortedVersions(); got[0] != "1.9.2" || got[len(got)-1] != "2.0.2" {
+	if got := sortedVersions(); got[0] != "1.9.2" || got[len(got)-1] != "2.0.3" {
 		t.Fatalf("sorted versions: %v", got)
 	}
 }
@@ -62,7 +62,7 @@ func TestVersionsTextMatrixAndTotals(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit %d, stderr=%s", code, stderr)
 	}
-	for _, want := range []string{"version visibility", "VERSION", "TOTAL", "1.9.2", "1.9.8", "1.9.9", "2.0.0", "2.0.2", "版本可见性"} {
+	for _, want := range []string{"version visibility", "VERSION", "TOTAL", "1.9.2", "1.9.8", "1.9.9", "2.0.0", "2.0.2", "2.0.3", "版本可见性"} {
 		if !strings.Contains(stdout, want) {
 			t.Fatalf("text output missing %q:\n%s", want, stdout)
 		}
@@ -71,17 +71,17 @@ func TestVersionsTextMatrixAndTotals(t *testing.T) {
 	if err != nil {
 		t.Fatalf("build report: %v", err)
 	}
-	if len(report.Releases) != 10 {
+	if len(report.Releases) != 11 {
 		t.Fatalf("releases: %d", len(report.Releases))
 	}
-	wantTotals := map[string]int{audienceUser: 20, audienceOps: 22, audienceDev: 29}
+	wantTotals := map[string]int{audienceUser: 21, audienceOps: 23, audienceDev: 30}
 	for audience, want := range wantTotals {
 		if report.Totals[audience] != want {
 			t.Fatalf("%s total: got %d want %d", audience, report.Totals[audience], want)
 		}
 	}
-	if report.Changes != 71 {
-		t.Fatalf("audience-visible changes: got %d want 71", report.Changes)
+	if report.Changes != 74 {
+		t.Fatalf("audience-visible changes: got %d want 74", report.Changes)
 	}
 	// The matrix must add up: every row's per-audience counts equal its total.
 	for _, row := range report.Matrix {
@@ -114,7 +114,7 @@ func TestVersionsAudienceFilter(t *testing.T) {
 	if report.Totals[audienceDev] != 0 || report.Totals[audienceOps] != 0 {
 		t.Fatalf("filtered totals: %+v", report.Totals)
 	}
-	if report.Totals[audienceUser] != 20 {
+	if report.Totals[audienceUser] != 21 {
 		t.Fatalf("user total: %d", report.Totals[audienceUser])
 	}
 }
@@ -203,7 +203,7 @@ func TestVersionsHTMLIsStandalone(t *testing.T) {
 	if err := json.Unmarshal([]byte(stdout[start:start+end]), &embedded); err != nil {
 		t.Fatalf("embedded JSON invalid: %v", err)
 	}
-	if len(embedded.Releases) != 10 || embedded.Changes != 71 {
+	if len(embedded.Releases) != 11 || embedded.Changes != 74 {
 		t.Fatalf("embedded report: releases=%d changes=%d", len(embedded.Releases), embedded.Changes)
 	}
 }

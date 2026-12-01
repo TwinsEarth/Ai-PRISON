@@ -152,7 +152,7 @@ func TestOptionsValidate(t *testing.T) {
 }
 
 func TestCLISurfaceOutput(t *testing.T) {
-	if code, out, _ := captureCLI(t, func() int { return runCLI([]string{"version", "-v"}) }); code != 0 || !strings.Contains(out, "aiprison 2.0.2") || !strings.Contains(out, "commit:") {
+	if code, out, _ := captureCLI(t, func() int { return runCLI([]string{"version", "-v"}) }); code != 0 || !strings.Contains(out, "aiprison 2.0.3") || !strings.Contains(out, "commit:") {
 		t.Fatalf("version: code=%d out=%q", code, out)
 	}
 	if code, out, _ := captureCLI(t, func() int { return runCLI([]string{"levels"}) }); code != 0 || !strings.Contains(out, "L0") || !strings.Contains(out, "L5") {

@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { accessSync, chmodSync, constants, existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -40,7 +40,30 @@ function expandHome(value) {
 export function bundledCliPath({ platform = process.platform, arch = process.arch, root = PACKAGE_ROOT } = {}) {
   const dir = `${PLATFORM_KEYS[platform] || platform}-${ARCH_KEYS[arch] || arch}`
   const file = path.join(root, 'bin', dir, platform === 'win32' ? 'aiprison.exe' : 'aiprison')
-  return existsSync(file) ? file : undefined
+  if (!existsSync(file)) return undefined
+  ensureExecutable(file, platform)
+  return file
+}
+
+/**
+ * npm tarballs packed on Windows carry mode 0644 for every entry, so the bundled
+ * macOS and Linux binaries arrive without the executable bit and spawn fails
+ * with EACCES. Restore it on first resolve; a read-only tree still fails in
+ * runCli, where the spawn error is reported instead of guessed at.
+ */
+function ensureExecutable(file, platform) {
+  if (platform === 'win32') return
+  try {
+    accessSync(file, constants.X_OK)
+    return
+  } catch {
+    // not executable yet — try to restore the bit below
+  }
+  try {
+    chmodSync(file, 0o755)
+  } catch {
+    // ignore: runCli reports the resulting EACCES with the real path
+  }
 }
 
 /** Search PATH entries for a native aiprison executable (`aiprison`, not a shim). */

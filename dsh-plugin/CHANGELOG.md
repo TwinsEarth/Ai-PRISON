@@ -2,6 +2,23 @@
 
 All notable changes to `@twinsearth/ai-prison-dsh-plugin` are recorded here.
 
+## [2.0.3] — 2026-12-01
+
+### Fixed — the bundled CLI arrives executable
+
+- npm tarballs are packed on Windows, where the filesystem has no executable
+  bit, so every bundled macOS/Linux binary shipped as mode 0644. `spawn` then
+  failed with EACCES and the panel reported "捆绑 CLI 尚未响应 / CLI 未就绪",
+  with a healthy ledger misreported as a verify failure.
+- `bundledCliPath()` now checks `X_OK` and restores `0755` on first resolve. A
+  read-only install still surfaces the real EACCES through `runCli`, so the
+  failure is never guessed at. Windows is unaffected.
+
+### Added
+
+- `test/cli.test.mjs` covers the 0644 → 0755 recovery on POSIX hosts; the Linux
+  CI job exercises it.
+
 ## [2.0.2] — 2026-11-30
 
 ### Added — three counters

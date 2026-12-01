@@ -167,6 +167,15 @@ var versionVisibility = []visibilityRelease{
 			{Kind: "fixed", Area: "release", Title: "修复 15 分钟在线窗口与 6 小时心跳错位导致面板长期显示在线 0", Audiences: []string{audienceUser, audienceOps}},
 		},
 	},
+	{
+		Version:  "2.0.3",
+		Date:     "2026-12-01",
+		Headline: "macOS/Linux 内置 CLI 可执行位自愈",
+		Changes: []visibilityChange{
+			{Kind: "fixed", Area: "release", Title: "修复 npm 包在 Windows 打包导致 macOS/Linux 内置 CLI 丢失可执行位：安装后面板报「CLI 尚未响应 / CLI 未就绪」", Detail: "解析内置二进制时检查 X_OK，缺失则 chmod 0755；只读目录仍由 runCli 报出 EACCES。Windows 不受影响。", Audiences: []string{audienceUser, audienceOps}},
+			{Kind: "added", Area: "test", Title: "新增 0644 → 0755 的回归用例，Linux CI 覆盖自愈路径", Audiences: []string{audienceDev}},
+		},
+	},
 }
 
 type semver struct{ major, minor, patch int }

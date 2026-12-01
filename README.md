@@ -186,14 +186,15 @@ go run ./cmd/aiprison drill
 go run ./examples/basic
 ```
 
-Current releases: DSH plugin **2.0.2** (tag `dsh-plugin-v2.0.2`, npm
-`@twinsearth/ai-prison-dsh-plugin`) and the bundled CLI **v2.0.2** (tag
-`v2.0.2`). 2.0.2 replaces the single online counter with **online / active 7d /
-installs** and moves heartbeats to a 399-minute lease renewed on a 3-hour
-broadcast cycle (queued slots, random times, three retries, watchdog reconnect).
-Installs are counted per installation event, so reinstalling counts again. The
-standalone `@twinsearth/aiprison` npm package ships the same 2.0.2 CLI line; the
-DSH plugin remains the recommended channel.
+Current releases: DSH plugin **2.0.3** (tag `dsh-plugin-v2.0.3`, npm
+`@twinsearth/ai-prison-dsh-plugin`) and the bundled CLI **v2.0.3** (tag
+`v2.0.3`). 2.0.3 fixes the bundled macOS/Linux CLI arriving as mode 0644 —
+npm tarballs are packed on Windows — which made `spawn` fail with EACCES and the
+panel report "CLI 尚未响应" instead of data. `bundledCliPath()` now restores the
+executable bit on first resolve. 2.0.2 carries the three counters (online /
+active 7d / installs) and the 399-minute lease. The standalone
+`@twinsearth/aiprison` npm package ships the same 2.0.3 CLI line; the DSH plugin
+remains the recommended channel.
 
 ## Roadmap & status
 
