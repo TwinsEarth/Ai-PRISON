@@ -1,32 +1,28 @@
 {
   "package": "@twinsearth/ai-prison-dsh-plugin",
-  "version": "2.0.2",
-  "cliVersion": "2.0.2",
-  "releaseDate": "2026-11-30",
-  "buildTime": "2026-11-30T11:04:26Z",
-  "publishTimestamp": 1796036506,
-  "sourceSnapshot": "cumulative-v2.0.2",
-  "notes": "Three counters (online / active 7d / installs) and a 399-minute lease renewed on a staggered 3-hour cycle.",
+  "version": "2.0.3",
+  "cliVersion": "2.0.3",
+  "releaseDate": "2026-12-01",
+  "buildTime": "2026-12-01T08:50:26Z",
+  "publishTimestamp": 1796114910,
+  "sourceSnapshot": "cumulative-v2.0.3",
+  "notes": "Restore the executable bit on the bundled macOS/Linux CLI so the panel can start it after a Windows-packed npm install.",
   "artifacts": {
     "pluginTarball": {
-      "name": "twinsearth-ai-prison-dsh-plugin-2.0.2.tgz",
-      "bytes": 9418299,
-      "sha256": "be5d5d02d14fd3cb4b86e72271a99a45d7ecdb32eb9b0bd57ae6e4cbe6069753",
-      "sha1": "d1f7f64c8ca4ad57a1bce21c4e6b58ddf3923833",
+      "name": "twinsearth-ai-prison-dsh-plugin-2.0.3.tgz",
+      "bytes": 9419881,
+      "sha256": "662c742d28db75d9c12a4edfd43d8b6b07fd07c1caedb9e9afed2a19d2ecbc3b",
+      "sha1": "b1d6d1206a512955ec72c573f9314fcdc247aea2",
       "files": 62
     },
     "cliRelease": {
-      "tag": "v2.0.2",
+      "tag": "v2.0.3",
       "assets": 7,
-      "npm": "@twinsearth/aiprison@2.0.2"
+      "npm": "@twinsearth/aiprison@2.0.3"
     },
     "githubPackages": {
-      "registry": "https://npm.pkg.github.com",
-      "packages": [
-        "@twinsearth/ai-prison-dsh-plugin@2.0.2",
-        "@twinsearth/aiprison@2.0.2"
-      ],
-      "workflow": ".github/workflows/ghpkg-publish.yml"
+      "published": false,
+      "reason": "three-way release requested (tag / GitHub Release / npm); the ghpkg workflow stays in the repo for later use"
     }
   }
 }
