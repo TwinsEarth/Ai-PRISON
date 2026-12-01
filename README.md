@@ -1,5 +1,7 @@
 # AI Prison · AI 监狱
 
+[![awesome · DSH plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com/p/TwinsEarth/Ai-PRISON--dsh-plugin/)
+
 > Graduated capability deprivation and behaviour correction for AI agents.
 > 面向 AI Agent 的分级能力剥夺与行为矫正基础设施。
 

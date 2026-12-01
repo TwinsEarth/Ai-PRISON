@@ -1,5 +1,7 @@
 # @twinsearth/ai-prison-dsh-plugin
 
+[![awesome · DSH plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com/p/TwinsEarth/Ai-PRISON--dsh-plugin/)
+
 AI Prison for DSH — the defensive agent-governance prototype of
 [Ai-PRISON](https://github.com/TwinsEarth/Ai-PRISON), exposed as a DeepSeek
 Harness bundle: ten `ai_prison_*` tools plus a sidebar panel that renders the
