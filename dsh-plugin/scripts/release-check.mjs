@@ -111,6 +111,40 @@ check('six platform binaries are present, distinct and executable', () => {
   }
 })
 
+check('the six bundled binaries are tracked in the git tree, so a github: install is runnable', () => {
+  // dsh-store.cn pins one commit and requires the runtime files to be
+  // distributed inside it; `dsh plugin --profile web add
+  // github:TwinsEarth/Ai-PRISON#path:/dsh-plugin` resolves to exactly that tree.
+  // While bin/ was gitignored the install produced a plugin with no CLI, so the
+  // gate now fails a release instead of shipping a hollow bundle.
+  const repoRoot = path.resolve(pluginRoot, '..')
+  const gitCandidates = [process.env.GIT, 'git', 'git.exe'].filter(Boolean)
+  let git = null
+  for (const candidate of gitCandidates) {
+    const probe = spawnSync(candidate, ['--version'], { encoding: 'utf8' })
+    if (probe.status === 0) { git = candidate; break }
+  }
+  if (!git) throw new Error('git executable not found — set GIT=/path/to/git so the gate can prove distribution')
+  const inside = spawnSync(git, ['rev-parse', '--is-inside-work-tree'], { cwd: repoRoot, encoding: 'utf8' })
+  if (inside.status !== 0 || inside.stdout.trim() !== 'true') {
+    throw new Error(`not a git work tree: ${((inside.stderr || '') + '').trim() || 'git rev-parse failed'}`)
+  }
+  const problems = []
+  for (const [target, exe] of TARGETS) {
+    const relative = `dsh-plugin/bin/${target}/${exe}`
+    const tracked = spawnSync(git, ['ls-files', '--error-unmatch', relative], { cwd: repoRoot, encoding: 'utf8' })
+    if (tracked.status !== 0) {
+      problems.push(`${relative}: untracked`)
+      continue
+    }
+    const size = spawnSync(git, ['cat-file', '-s', `HEAD:${relative}`], { cwd: repoRoot, encoding: 'utf8' })
+    const bytes = Number((size.stdout || '').trim())
+    if (size.status !== 0) problems.push(`${relative}: missing from HEAD`)
+    else if (!Number.isFinite(bytes) || bytes < 1024 * 1024) problems.push(`${relative}: only ${(size.stdout || '').trim()} bytes in HEAD`)
+  }
+  if (problems.length) throw new Error(problems.join('; '))
+})
+
 check('the bundled CLI for this platform answers version and levels', () => {
   const platform = { win32: 'windows', darwin: 'macos', linux: 'linux' }[process.platform]
   const arch = { x64: 'amd64', arm64: 'arm64' }[process.arch]

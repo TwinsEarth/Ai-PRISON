@@ -21,6 +21,16 @@ for w in ci.yml compat.yml release.yml; do
   if [ -f ".github/workflows/${w}" ]; then ok "workflow present: .github/workflows/${w}"; else bad "missing workflow: .github/workflows/${w}"; fi
 done
 
+# --- 1b. the DSH bundle must ship its six platform CLIs inside the tree ----
+# dsh-store.cn pins a commit and requires the runtime files to be distributed in
+# it; a git install of dsh-plugin/ resolves to that tree only.
+tracked_bins=$(git ls-files 'dsh-plugin/bin' | grep -cE '^dsh-plugin/bin/(windows|macos|linux)-(amd64|arm64)/aiprison(\.exe)?$' || true)
+if [ "${tracked_bins}" -ge 6 ]; then
+  ok "six platform CLIs tracked under dsh-plugin/bin (git install is runnable)"
+else
+  bad "only ${tracked_bins}/6 platform CLIs tracked under dsh-plugin/bin"
+fi
+
 # --- 2. version consistency (four places) -------------------------------
 # Derive the expected version from the topmost "## [x.y.z]" CHANGELOG section
 # so the gate stays correct across patches without editing this script.
