@@ -162,8 +162,10 @@ ai-prison/
 Linux (amd64 + arm64), so no Go toolchain is needed:
 
 ```bash
-dsh plugin install @twinsearth/ai-prison-dsh-plugin
+dsh plugin --profile web add @twinsearth/ai-prison-dsh-plugin
 ```
+
+Replace `web` with your own profile name if it differs.
 
 **From source.** Requires **Go 1.21+** (CI builds with 1.24). The project uses
 only the Go standard library; there are no third-party modules to download.

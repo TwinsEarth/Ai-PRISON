@@ -14,11 +14,23 @@ MicroVM isolation are **simulated backends**, not shipped controls.
 
 ## Install
 
-- **Plugin Manager** → **Add plugin** → install this directory or the npm package.
-- **npm**: `@twinsearth/ai-prison-dsh-plugin` (bundled `aiprison` CLI for
-  Windows, macOS and Linux, amd64 and arm64).
-- **CLI**: `dsh plugin install @twinsearth/ai-prison-dsh-plugin` (or pass the
-  absolute package directory to the plugin manager).
+```bash
+dsh plugin --profile web add @twinsearth/ai-prison-dsh-plugin
+```
+
+The npm package is prebuilt: it carries the `aiprison` CLI for Windows, macOS and
+Linux (amd64 and arm64), so no Go toolchain is needed. Replace `web` with your own
+profile name if it differs.
+
+From a source checkout (no prebuilt binaries — build `dsh-plugin/bin/` first, see
+Development):
+
+```bash
+dsh plugin --profile web add github:TwinsEarth/Ai-PRISON#path:/dsh-plugin
+```
+
+You can also use **Plugin Manager** → **Add plugin** and point it at this directory
+or at the npm package.
 
 After enabling the bundle, a shield entry appears in the sidebar. Open it for the
 panel; the ten tools become visible to the Agent on the next session step.
