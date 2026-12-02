@@ -28,5 +28,8 @@ coverage.html
 /npm/vendor/
 *.tgz
 
-# AI Prison DSH plugin: bundled platform CLIs are built by dsh-plugin/scripts/build-binaries.mjs
-/dsh-plugin/bin/
+# AI Prison DSH plugin: bundled platform CLIs are committed under dsh-plugin/bin/
+# so that `dsh plugin --profile web add github:TwinsEarth/Ai-PRISON#path:/dsh-plugin`
+# installs a runnable plugin without a build step.
+!/dsh-plugin/bin/
+!/dsh-plugin/bin/**

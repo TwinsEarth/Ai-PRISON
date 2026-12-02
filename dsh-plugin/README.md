@@ -22,8 +22,8 @@ The npm package is prebuilt: it carries the `aiprison` CLI for Windows, macOS an
 Linux (amd64 and arm64), so no Go toolchain is needed. Replace `web` with your own
 profile name if it differs.
 
-From a source checkout (no prebuilt binaries — build `dsh-plugin/bin/` first, see
-Development):
+From a source checkout (the same six prebuilt binaries are committed in
+`dsh-plugin/bin/`, so no build step is needed):
 
 ```bash
 dsh plugin --profile web add github:TwinsEarth/Ai-PRISON#path:/dsh-plugin

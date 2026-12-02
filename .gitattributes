@@ -1,0 +1,3 @@
+# Bundled platform CLIs are opaque binaries: never apply text conversion,
+# EOL normalisation or diff to them.
+dsh-plugin/bin/** -text -diff
