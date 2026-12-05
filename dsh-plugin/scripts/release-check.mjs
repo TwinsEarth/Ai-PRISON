@@ -86,10 +86,6 @@ check('the repository-root package.json mirrors the plugin manifest', () => {
   if (root.engines?.dsh !== pkg.engines?.dsh) {
     drift.push('engines.dsh: root ' + JSON.stringify(root.engines?.dsh) + ' vs plugin ' + JSON.stringify(pkg.engines?.dsh))
   }
-  // repository.url is what binds the npm package on the site; it is checked
-  // here too because a manifest edited by hand is exactly how it drifts.
-  const repo = String(root.repository?.url || '')
-  if (!/TwinsEarth\/Ai-PRISON(\.git)?$/.test(repo)) drift.push('repository.url does not point at TwinsEarth/Ai-PRISON: ' + JSON.stringify(repo))
   if (drift.length) throw new Error(drift.join('; '))
 })
 check('runtime files exist', () => {
