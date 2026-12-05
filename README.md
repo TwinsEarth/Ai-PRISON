@@ -2,6 +2,9 @@
 
 [![awesome · DSH plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com/p/TwinsEarth/Ai-PRISON--dsh-plugin/) [![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.3_%3C0.3.0--0_%7C%7C_%3E%3D0.2.3--alpha.1_%3C0.3.0--0-2b2620)](https://github.com/TwinsEarth/Ai-PRISON/blob/main/dsh-plugin/package.json)
 
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
+
+
 > Graduated capability deprivation and behaviour correction for AI agents.
 > 面向 AI Agent 的分级能力剥夺与行为矫正基础设施。
 
