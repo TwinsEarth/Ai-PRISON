@@ -66,6 +66,32 @@ check('version is semver and the market index agrees', () => {
   if (!(entry.versions[0].publishTimestamp > 1_700_000_000)) throw new Error('publishTimestamp looks wrong')
 })
 
+check('the repository-root package.json mirrors the plugin manifest', () => {
+  // dsh-plugin.org indexes a plugin from the repository root manifest: the name
+  // and version there are what binds the npm package to the entry. The plugin
+  // keeps its own manifest inside dsh-plugin/, so the two drift apart silently
+  // unless a release compares them.
+  const rootPath = path.resolve(pluginRoot, '..', 'package.json')
+  if (!fs.existsSync(rootPath)) throw new Error('repository root package.json is missing - dsh-plugin.org cannot index the plugin')
+  let root
+  try {
+    root = JSON.parse(fs.readFileSync(rootPath, 'utf8'))
+  } catch (error) {
+    throw new Error('repository root package.json is not valid JSON: ' + String((error && error.message) || error))
+  }
+  const drift = []
+  for (const field of ['name', 'version']) {
+    if (root[field] !== pkg[field]) drift.push(field + ': root ' + JSON.stringify(root[field]) + ' vs plugin ' + JSON.stringify(pkg[field]))
+  }
+  if (root.engines?.dsh !== pkg.engines?.dsh) {
+    drift.push('engines.dsh: root ' + JSON.stringify(root.engines?.dsh) + ' vs plugin ' + JSON.stringify(pkg.engines?.dsh))
+  }
+  // repository.url is what binds the npm package on the site; it is checked
+  // here too because a manifest edited by hand is exactly how it drifts.
+  const repo = String(root.repository?.url || '')
+  if (!/TwinsEarth\/Ai-PRISON(\.git)?$/.test(repo)) drift.push('repository.url does not point at TwinsEarth/Ai-PRISON: ' + JSON.stringify(repo))
+  if (drift.length) throw new Error(drift.join('; '))
+})
 check('runtime files exist', () => {
   const required = [
     'index.js',
