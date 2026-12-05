@@ -1,0 +1,49 @@
+{
+  "name": "@twinsearth/ai-prison-dsh-plugin",
+  "version": "2.0.3",
+  "description": "AI Prison for DSH: ten governance tools wrapping the aiprison CLI (levels, status, watchdog status, demo, drill, inspect, verify, repair-tail, watchdog bridge, version visibility) plus a panel for the L0-L5 matrix, the audit-chain state and what each release changed. The CLI ships bundled for Windows, macOS and Linux; every capability-removal backend stays simulated.",
+  "type": "module",
+  "main": "dsh-plugin/index.js",
+  "license": "MIT",
+  "author": "TwinsEarth",
+  "keywords": ["dsh","dsh-plugin","dsh-bundle","deepseek-harness","ai-prison","ai-governance","agent-safety","audit-chain"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TwinsEarth/Ai-PRISON.git"
+  },
+  "homepage": "https://github.com/TwinsEarth/Ai-PRISON/tree/main/dsh-plugin",
+  "bugs": { "url": "https://github.com/TwinsEarth/Ai-PRISON/issues" },
+  "engines": {
+    "node": ">=20.19.0",
+    "dsh": ">=0.2.2-rc.3 <0.3.0-0 || >=0.2.3-alpha.1 <0.3.0-0"
+  },
+  "exports": {
+    ".": "./dsh-plugin/index.js",
+    "./client": "./dsh-plugin/client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./dsh-plugin/locale/*.json",
+    "./icon": "./dsh-plugin/icon.svg",
+    "./watchdog": "./dsh-plugin/watchdog.js"
+  },
+  "files": [
+    "dsh-plugin/index.js",
+    "dsh-plugin/client.js",
+    "dsh-plugin/watchdog.js",
+    "dsh-plugin/lib/*.js",
+    "dsh-plugin/lib/*.mjs",
+    "dsh-plugin/lib/tool-definitions/*.js",
+    "dsh-plugin/cordis.patch.yml",
+    "dsh-plugin/locale/*.json",
+    "dsh-plugin/icon.svg",
+    "dsh-plugin/docs",
+    "dsh-plugin/README.md",
+    "dsh-plugin/CHANGELOG.md",
+    "dsh-plugin/LICENSE",
+    "dsh-plugin/bin",
+    "dsh-plugin/scripts/aiprison-supervise.mjs"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./dsh-plugin/cordis.patch.yml" },
+    "client": { "platform": "web", "immediately": true, "inject": ["@deepseek-ai/dsh-client-locale"] }
+  }
+}
