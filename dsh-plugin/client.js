@@ -68,6 +68,8 @@ window.__ModuleLoader__.load({
         'versions.dev': 'Dev',
         'versions.empty': 'The release history is not available yet: the bundled CLI did not answer.',
         'versions.none': 'No changes are visible to this audience in the selected range.',
+        'versions.detailShow': 'Show changes by release',
+        'versions.detailHide': 'Hide changes by release',
         'watchdog.title': 'Memory watchdog',
         'watchdog.mode': 'Observe mode: records only, never closes plugins',
         'watchdog.modeEnforce': 'Enforce mode: over-limit operations are rolled back, closed or quarantined',
@@ -145,7 +147,7 @@ window.__ModuleLoader__.load({
         'community.pending': '在线 — · 7日 — · 安装 —',
         'community.title': '在线=399 分钟租约内 · 7日=最近 7 天有上报 · 安装=历史累计；可用 communityStats: false 关闭上报',
         'page.title': 'AI Prison · AI 监狱',
-        'page.subtitle': '面向 AI Agent 的分级能力剥夺与行为矫正；所有后端均为内存模拟。',
+        'page.subtitle': '面向 AI Agent 的分级能力剥夺与行为矫正基础设施，\n阶段一：DSH插件\n阶段二：智能体Agent\n阶段三：AGI&ASI',
         'matrix.title': 'L0–L5 分级矩阵',
         'matrix.code': '级别',
         'matrix.name': '名称',
@@ -190,6 +192,8 @@ window.__ModuleLoader__.load({
         'versions.dev': '开发',
         'versions.empty': '暂无法读取版本历史：捆绑 CLI 尚未响应。',
         'versions.none': '当前受众在该区间内没有可见变更。',
+        'versions.detailShow': '展开变更详情',
+        'versions.detailHide': '收起变更详情',
         'watchdog.title': '内存看护',
         'watchdog.mode': '观察模式：只记录，不关闭插件',
         'watchdog.modeEnforce': '执行模式：超限操作会被回滚、关闭或隔离',
@@ -294,6 +298,8 @@ window.__ModuleLoader__.load({
       header: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 },
       title: { fontSize: 18, fontWeight: 600, margin: 0 },
       sub: { fontSize: 12, color: 'var(--dsw-alias-label-secondary, #61666b)', margin: '3px 0 0' },
+      subLead: { fontSize: 12, color: '#c0392b', fontWeight: 700, margin: '3px 0 0' },
+      subStage: { fontSize: 12, color: 'var(--dsw-alias-label-secondary, #61666b)', margin: '2px 0 0' },
       pill: {
         marginLeft: 'auto',
         display: 'inline-flex',
@@ -449,7 +455,7 @@ window.__ModuleLoader__.load({
       return h(
         'span',
         {
-          style: { ...C.pill, marginLeft: 0, cursor: 'default', opacity: available ? 1 : 0.55 },
+          style: { ...C.pill, marginLeft: 0, fontSize: 13, fontWeight: 700, cursor: 'default', opacity: available ? 1 : 0.55 },
           title: t('community.title'),
         },
         text,
@@ -463,7 +469,7 @@ window.__ModuleLoader__.load({
         'button',
         {
           type: 'button',
-          style: { ...C.pill, cursor: 'pointer', background: 'transparent', color: 'inherit', fontFamily: 'inherit', textAlign: 'left' },
+          style: { ...C.pill, marginLeft: 0, cursor: 'pointer', background: 'transparent', color: 'inherit', fontFamily: 'inherit', textAlign: 'left' },
           onClick,
           title: t('versions.jump'),
           'aria-label': t('versions.jump'),
@@ -818,6 +824,7 @@ window.__ModuleLoader__.load({
     /** Version visibility: the same report `aiprison versions` prints, filtered in place. */
     function VersionsCard({ report, sectionRef }) {
       const [audience, setAudience] = React.useState('all')
+      const [showDetail, setShowDetail] = React.useState(false)
       if (!report) {
         return h(
           'section',
@@ -842,6 +849,38 @@ window.__ModuleLoader__.load({
         changes: report.changes,
       })
       const empty = releases.every((release) => (release.changes || []).filter(visible).length === 0)
+      const details = releases.map((release) => {
+        const changes = (release.changes || []).filter(visible)
+        if (changes.length === 0) return null
+        return h(
+          'div',
+          { key: release.version, style: { marginTop: 12 } },
+          h(
+            'div',
+            { style: { display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' } },
+            h('span', { style: { ...C.code, fontSize: 12.5 } }, release.version),
+            h('span', { style: { fontSize: 12.5 } }, release.headline),
+            h('span', { style: { ...C.muted, fontSize: 11.5 } }, release.date),
+          ),
+          h(
+            'ul',
+            { style: { margin: '6px 0 0', paddingLeft: 18 } },
+            changes.map((change, index) =>
+              h(
+                'li',
+                { key: `${release.version}-${index}`, style: { fontSize: 12, marginTop: 4 } },
+                h('span', { style: { ...C.code, marginRight: 6 } }, change.area),
+                change.title,
+                h(
+                  'span',
+                  { style: { marginLeft: 6 } },
+                  (change.audiences || []).map((name) => h('span', { key: name, style: C.chip }, name)),
+                ),
+              ),
+            ),
+          ),
+        )
+      })
       return h(
         'section',
         { ref: sectionRef, id: 'ai-prison-versions', style: C.card },
@@ -906,38 +945,19 @@ window.__ModuleLoader__.load({
             ),
           ),
         ),
-        releases.map((release) => {
-          const changes = (release.changes || []).filter(visible)
-          if (changes.length === 0) return null
-          return h(
-            'div',
-            { key: release.version, style: { marginTop: 12 } },
-            h(
-              'div',
-              { style: { display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' } },
-              h('span', { style: { ...C.code, fontSize: 12.5 } }, release.version),
-              h('span', { style: { fontSize: 12.5 } }, release.headline),
-              h('span', { style: { ...C.muted, fontSize: 11.5 } }, release.date),
-            ),
-            h(
-              'ul',
-              { style: { margin: '6px 0 0', paddingLeft: 18 } },
-              changes.map((change, index) =>
-                h(
-                  'li',
-                  { key: `${release.version}-${index}`, style: { fontSize: 12, marginTop: 4 } },
-                  h('span', { style: { ...C.code, marginRight: 6 } }, change.area),
-                  change.title,
-                  h(
-                    'span',
-                    { style: { marginLeft: 6 } },
-                    (change.audiences || []).map((name) => h('span', { key: name, style: C.chip }, name)),
-                  ),
-                ),
-              ),
-            ),
-          )
-        }),
+        h(
+          'button',
+          {
+            type: 'button',
+            id: 'ai-prison-versions-detail-toggle',
+            'aria-expanded': showDetail ? 'true' : 'false',
+            'aria-controls': 'ai-prison-versions-detail',
+            style: { ...C.actionBtn, marginTop: 10, padding: '4px 10px', fontSize: 11.5 },
+            onClick: () => setShowDetail(!showDetail),
+          },
+          showDetail ? t('versions.detailHide') : t('versions.detailShow'),
+        ),
+        showDetail ? h('div', { id: 'ai-prison-versions-detail' }, details) : null,
         empty ? h('p', { style: { ...C.muted, fontSize: 12, margin: '10px 0 0' } }, t('versions.none')) : null,
       )
     }
@@ -1138,10 +1158,28 @@ window.__ModuleLoader__.load({
           'div',
           { style: C.header },
           h('span', { style: { display: 'inline-flex' } }, h(PrisonIcon, { size: 26, active: true })),
-          h('div', { style: { minWidth: 0 } }, h('h1', { style: C.title }, t('page.title')), h('p', { style: C.sub }, t('page.subtitle'))),
-          h(VersionPill, { tone: cli && cli.found ? 'ok' : 'error', text: pillText, onClick: scrollToVersions }),
-          h(CommunityBadge, { community: data?.community }),
-          h('button', { type: 'button', style: C.btn, onClick: load, disabled: loading }, loading ? t('action.loading') : t('action.refresh')),
+          h(
+            'div',
+            { style: { minWidth: 0 } },
+            h('h1', { style: C.title }, t('page.title')),
+            (() => {
+              const lines = t('page.subtitle').split('\n')
+              return lines.map((line, index) =>
+                h('p', { key: String(index), style: lines.length === 1 ? C.sub : index === 0 ? C.subLead : C.subStage }, line),
+              )
+            })(),
+          ),
+          h(
+            'div',
+            { style: { marginLeft: 'auto', alignSelf: 'flex-start', marginTop: 2, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 } },
+            h(CommunityBadge, { community: data?.community }),
+            h(
+              'div',
+              { style: { display: 'flex', alignItems: 'center', gap: 8 } },
+              h(VersionPill, { tone: cli && cli.found ? 'ok' : 'error', text: pillText, onClick: scrollToVersions }),
+              h('button', { type: 'button', style: { ...C.btn, marginLeft: 0 }, onClick: load, disabled: loading }, loading ? t('action.loading') : t('action.refresh')),
+            ),
+          ),
         ),
         error
           ? h(

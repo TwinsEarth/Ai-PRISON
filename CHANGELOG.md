@@ -4,6 +4,16 @@ All notable changes to AI Prison are documented in this file. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/), and the
 project follows [semver](https://semver.org/).
 
+## [2.0.5] - 2026-12-09
+
+### Changed
+- 面板顶栏副标题改为四排：首行「面向 AI Agent 的分级能力剥夺与行为矫正基础设施，」红色加粗，其下依次「阶段一：DSH插件」「阶段二：智能体Agent」「阶段三：AGI&ASI」。
+- 顶栏右上角改为两行并右对齐：第一行是在线 / 7 日 / 安装三个计数（13px 加粗），第二行是版本徽章与「刷新」按钮。
+- 版本可见性的逐版本变更列表默认折叠，点「展开变更详情」展开、点「收起变更详情」收回；受众筛选（全部 / 用户 / 运维 / 开发）不受影响。
+- 本次为插件侧发布，捆绑 CLI 仍为 `aiprison 2.0.3`。
+
+### Added
+- `test/client-render.test.mjs`：默认折叠时不渲染变更标题，展开后渲染，受众筛选仍然生效。
 ## [2.0.3] - 2026-12-01
 
 ### Fixed

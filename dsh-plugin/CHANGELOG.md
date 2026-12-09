@@ -2,6 +2,22 @@
 
 All notable changes to `@twinsearth/ai-prison-dsh-plugin` are recorded here.
 
+## [2.0.5] — 2026-12-09
+
+### Changed — the panel says what this is, and version details stay folded
+
+- The header subtitle is now four lines: the lead sentence
+  "面向 AI Agent 的分级能力剥夺与行为矫正基础设施，" renders in bold red, followed by
+  "阶段一：DSH插件", "阶段二：智能体Agent" and "阶段三：AGI&ASI" in the secondary colour.
+- The top-right corner stacks two right-aligned rows: the three counters
+  (online / active 7d / installs, 13px bold) above the version badge and the refresh button.
+- Under version visibility, the per-release change lists are folded by default
+  behind "展开变更详情" / "收起变更详情"; the audience tabs keep filtering the list.
+- Plugin-only release: the bundled CLI stays `aiprison 2.0.3`.
+
+### Added
+
+- `test/client-render.test.mjs` asserts the folded default and the expanded list.
 ## [2.0.3] — 2026-12-01
 
 ### Fixed — the bundled CLI arrives executable
