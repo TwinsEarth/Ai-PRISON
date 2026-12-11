@@ -4,6 +4,16 @@ All notable changes to AI Prison are documented in this file. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/), and the
 project follows [semver](https://semver.org/).
 
+## [2.0.6] - 2026-12-11
+
+### Fixed
+- DSH 0.2.3-alpha.4 把插件判为不兼容并拒绝加载（用户上报 2.0.5）：`engines.dsh` 从两段式 `>=0.2.2-rc.3 <0.3.0-0 || >=0.2.3-alpha.1 <0.3.0-0` 收敛为单段 `>=0.2.2-0 <0.3.0-0`，覆盖 0.2.2 全部预发布与 0.2.3 alpha/beta/rc（含 alpha.4）。用 DSH 0.2.3-alpha.4 自带的判定逻辑（`semver.satisfies(runtime, range, { includePrerelease: true })`）复核：0.2.3-alpha.4、0.2.3-alpha.3、0.2.2-rc.5 均无未满足要求。
+- 无运行时代码改动：插件不使用 alpha.4 变更的 `ctx.emit` 聚合、Session 拆分和可替换 React 模块；客户端仍通过模块加载器取 React。
+- 本次为插件侧发布，捆绑 CLI 仍为 `aiprison 2.0.3`。
+
+### Changed
+- 根清单、market 索引与 README 同步到 2.0.6。
+
 ## [2.0.5] - 2026-12-09
 
 ### Changed

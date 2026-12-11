@@ -2,6 +2,24 @@
 
 All notable changes to `@twinsearth/ai-prison-dsh-plugin` are recorded here.
 
+## [2.0.6] — 2026-12-11
+
+### Fixed — the manifest admits DSH 0.2.3-alpha.4 again
+
+- `engines.dsh` is now one range, `>=0.2.2-0 <0.3.0-0`, replacing
+  `>=0.2.2-rc.3 <0.3.0-0 || >=0.2.3-alpha.1 <0.3.0-0`. It covers every 0.2.2
+  prerelease and the whole 0.2.3 alpha/beta/rc line, including 0.2.3-alpha.4.
+- The old two-branch range was meant to cover 0.2.3-alpha.4, and the evaluator
+  DSH 0.2.3-alpha.4 ships (`semver.satisfies(runtime, range,
+  { includePrerelease: true })`) accepts it; an install nevertheless reported
+  the plugin as incompatible. 2.0.6 restates the requirement as one range and
+  was re-checked against that evaluator for 0.2.3-alpha.4, 0.2.3-alpha.3 and
+  0.2.2-rc.5: no unmet requirement.
+- No runtime code change: the plugin uses none of the surfaces 0.2.3-alpha.4
+  changed (aggregated `ctx.emit`, the Session split, the swap-able React
+  module); the client still loads React through the module loader.
+- Plugin-only release: the bundled CLI stays `aiprison 2.0.3`.
+
 ## [2.0.5] — 2026-12-09
 
 ### Changed — the panel says what this is, and version details stay folded

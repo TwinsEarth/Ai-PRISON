@@ -193,11 +193,12 @@ go run ./cmd/aiprison drill
 go run ./examples/basic
 ```
 
-Current releases: DSH plugin **2.0.5** (tag `dsh-plugin-v2.0.5`, npm
-`@twinsearth/ai-prison-dsh-plugin`), a panel-only release: the header subtitle is
-four lines with the lead sentence in bold red, the top-right corner stacks the
-three counters above the version badge and refresh button, and the per-release
-change list under version visibility is folded by default. The bundled CLI stays
+Current releases: DSH plugin **2.0.6** (tag `dsh-plugin-v2.0.6`, npm
+`@twinsearth/ai-prison-dsh-plugin`), a compatibility release: `engines.dsh` is
+one range, `>=0.2.2-0 <0.3.0-0`, so DSH 0.2.3-alpha.4 admits the plugin again
+(the panel from 2.0.5 is unchanged — four-line header with the lead sentence in
+bold red, the three counters stacked above the version badge and refresh button,
+and the per-release change list folded by default). The bundled CLI stays
 **v2.0.3** (tag `v2.0.3`); 2.0.3 fixed the macOS/Linux CLI arriving as mode 0644
 — npm tarballs are packed on Windows — which made `spawn` fail with EACCES and
 the panel report "CLI 尚未响应" instead of data. 2.0.2 carries the three counters
