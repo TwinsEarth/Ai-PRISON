@@ -13,7 +13,8 @@ import { buildDrillTool } from './tool-definitions/drill.js'
 import { buildInspectTool, buildVerifyTool, buildRepairTailTool } from './tool-definitions/ledger.js'
 /**
  * The session a tool call belongs to. `workingDirectory.get` expects a Session,
- * not the Agent id the execution context carries, so map it through `sessions`.
+ * not an Agent, so take the Agent's own Session when dsh exposes one (0.3.x and
+ * later) and fall back to looking the Agent up in the Session store (0.2.x).
  */
 export function resolveToolCwd(ctx, exec) {
   const get = (key) => (ctx && typeof ctx.get === 'function' ? ctx.get(key) : undefined)
@@ -21,8 +22,8 @@ export function resolveToolCwd(ctx, exec) {
     const sessions = get('sessions')
     const workingDirectory = get('workingDirectory')
     const agent = exec && exec.agent
-    let session
-    if (sessions && typeof sessions.get === 'function' && agent && agent.id) {
+    let session = agent && agent.session ? agent.session : undefined
+    if (!session && sessions && typeof sessions.get === 'function' && agent && agent.id) {
       session = sessions.get(agent.id)
     }
     if (session && workingDirectory && typeof workingDirectory.get === 'function') {

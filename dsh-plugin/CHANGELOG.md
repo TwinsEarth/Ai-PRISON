@@ -2,6 +2,32 @@
 
 All notable changes to `@twinsearth/ai-prison-dsh-plugin` are recorded here.
 
+## [2.0.7] — 2026-12-15
+
+### Changed — full support for DSH 0.3.0-rc.2
+
+- `engines.dsh` widens from `>=0.2.2-0 <0.3.0-0` to `>=0.2.2-0 <0.4.0-0`, so
+  the whole 0.3.0 line (alpha, beta, rc — including 0.3.0-rc.2) installs, while
+  0.4.0 prereleases stay refused. 2.0.6 refused every 0.3.0 build because its
+  range stopped at `<0.3.0-0`.
+- Tool calls resolve the session directory from `exec.agent.session` first (the
+  0.3.0 Agent surface) and only then fall back to looking the agent id up in the
+  Session store (0.2.x). Before, a runtime whose `Agent.id` no longer doubles as
+  a session id would have fallen through to the process directory, and
+  `--data-dir` would have pointed outside the profile's `.ai-prison`.
+- Everything else was re-checked against the 0.3.0-rc.2 sources rather than
+  assumed: `ctx.tools.register` with a plain `ToolDefinition` is still the
+  registration path (the native/PTC roots consume the same registrations),
+  `connection.fetch.register` still serves `/api/ai-prison/*`, and the client
+  half still registers into `sidebar.panellist` and `main` through
+  `ctx.slots.inject` with `ctx.locale.register` — the same calls DSH's own
+  `ui-sidebar` and `ui-schedule` make at that tag. No DOM selectors are used,
+  so the 0.3.0 slot markup rewrite does not reach the panel.
+- All ten tool definitions pass the real `defineTool` validator from
+  `@deepseek-ai/dsh-tools@0.3.0-rc.2`, and the manifest was evaluated with that
+  release's own `evaluatePluginCompatibility`.
+- Plugin-only release: the bundled CLI stays `aiprison 2.0.3`.
+
 ## [2.0.6] — 2026-12-11
 
 ### Fixed — the manifest admits DSH 0.2.3-alpha.4 again

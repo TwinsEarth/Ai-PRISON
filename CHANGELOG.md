@@ -4,6 +4,16 @@ All notable changes to AI Prison are documented in this file. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/), and the
 project follows [semver](https://semver.org/).
 
+## [2.0.7] - 2026-12-15
+
+### Changed
+- 全面适配 DSH 0.3.0-rc.2：`engines.dsh` 从 `>=0.2.2-0 <0.3.0-0` 放宽到 `>=0.2.2-0 <0.4.0-0`，覆盖 0.3.0 的 alpha/beta/rc 全线（含 0.3.0-rc.2），0.4.0 预发布仍被拒。2.0.6 的上界停在 `<0.3.0-0`，会把整个 0.3.0 线判为不兼容。
+- 工具取会话目录时优先用 `exec.agent.session`（0.3.0 的 Agent 表面），取不到再回退到按 agent id 查 Session store（0.2.x）。避免 0.3.0 里 `Agent.id` 不再等于 session id 时落到进程目录，把 `--data-dir` 指到 profile 的 `.ai-prison` 之外。
+- 其余接口逐一对照 0.3.0-rc.2 源码复核，而非假定：`ctx.tools.register` 传普通 `ToolDefinition` 仍是注册路径（native/PTC 根消费同一批注册）；`connection.fetch.register` 仍承载 `/api/ai-prison/*`；客户端仍通过 `ctx.slots.inject` 注册到 `sidebar.panellist` 与 `main`、用 `ctx.locale.register` 注册词条——与 DSH 自身 `ui-sidebar`、`ui-schedule` 在该 tag 的写法一致。面板不查询 DOM 选择器，0.3.0 的插槽标记重写不影响它。
+- 十个工具定义全部通过 `@deepseek-ai/dsh-tools@0.3.0-rc.2` 的真实 `defineTool` 校验；清单用该版本自带的 `evaluatePluginCompatibility` 求值。
+- 本次为插件侧发布，捆绑 CLI 仍为 `aiprison 2.0.3`。
+- 根清单、market 索引与 README 同步到 2.0.7。
+
 ## [2.0.6] - 2026-12-11
 
 ### Fixed

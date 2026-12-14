@@ -25,17 +25,17 @@
         "url": "https://github.com/TwinsEarth/Ai-PRISON",
         "directory": "dsh-plugin"
       },
-      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2IiBmaWxsPSJub25lIj4KICA8cGF0aCBkPSJNMTggNC40IDI5LjQgOXY5LjFjMCA2LjctMTEuNCAxMy4yLTExLjQgMTMuMlM2LjYgMjQuNyA2LjYgMTguMVY5eiIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xNCAxMi42djExLjJNMTggMTEuNHYxMy40TTIyIDEyLjZ2MTEuMiIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iMTgiIGN5PSIyNy40IiByPSIyLjEiIGZpbGw9IiMzMzQxNTUiLz4KPC9zdmc+",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2IiBmaWxsPSJub25lIj4NCiAgPHBhdGggZD0iTTE4IDQuNCAyOS40IDl2OS4xYzAgNi43LTExLjQgMTMuMi0xMS40IDEzLjJTNi42IDI0LjcgNi42IDE4LjFWOXoiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4NCiAgPHBhdGggZD0iTTE0IDEyLjZ2MTEuMk0xOCAxMS40djEzLjRNMjIgMTIuNnYxMS4yIiBzdHJva2U9IiMzMzQxNTUiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4NCiAgPGNpcmNsZSBjeD0iMTgiIGN5PSIyNy40IiByPSIyLjEiIGZpbGw9IiMzMzQxNTUiLz4NCjwvc3ZnPg==",
       "versions": [
         {
-          "version": "2.0.6",
-          "publishTimestamp": 1796990555,
+          "version": "2.0.7",
+          "publishTimestamp": 1797292800,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmjs.org"
           },
           "engines": {
-            "dsh": ">=0.2.2-0 <0.3.0-0"
+            "dsh": ">=0.2.2-0 <0.4.0-0"
           }
         }
       ]
