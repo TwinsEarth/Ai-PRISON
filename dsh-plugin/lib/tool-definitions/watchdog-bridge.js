@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { toolResult } from './shared.js'
+import { objectParameters, toolResult } from './shared.js'
 
 /** Mutating: ingest new watchdog incidents into the ledger (confirm: true). */
 export function buildWatchdogBridgeTool(kit, { watchdogSnapshot }) {
@@ -8,14 +8,14 @@ export function buildWatchdogBridgeTool(kit, { watchdogSnapshot }) {
     name: 'ai_prison_watchdog_bridge',
     description:
       'Bridge the watchdog into the governance ledger: incrementally ingest new watchdog incidents (incidents.jsonl) as hash-chained watchdog.incident records, then return the merged metrics view (ledger records, hot window, kind counts, watchdog offset and pending bytes). Mutating: writes to the ledger; requires confirm: true. Idempotent: the byte offset is persisted atomically, so re-running ingests only new lines.',
-    parameters: {
+    parameters: objectParameters({
       data_dir: kit.dataDirParameter,
       source: {
         type: 'string',
         description: 'Path to the watchdog incidents.jsonl. Default: the watchdog data directory resolved from the current snapshot.',
       },
       confirm: kit.confirmParameter,
-    },
+    }),
     output: kit.stringOutput,
     async execute(args, exec) {
       const guard = guardDataDir(args, exec)

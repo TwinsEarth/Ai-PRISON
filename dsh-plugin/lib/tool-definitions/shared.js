@@ -22,6 +22,21 @@ export function toolResult(payload) {
   return JSON.stringify(payload, null, 2)
 }
 
+/**
+ * Wrap per-parameter descriptors in the raw JSON Schema object a plain
+ * ToolDefinition.parameters carries to the model API.
+ *
+ * `ctx.tools.register(definition)` forwards `parameters` untouched; only
+ * `defineTool()` compiles the implicit property-map DSL into a schema. A bare
+ * map puts property names at the schema root, where `format` is a JSON Schema
+ * keyword that must be a string, so the provider rejects the whole tool:
+ * `Invalid schema for function 'ai_prison_versions': at '/format': {...} is not
+ * of type "string"` (2.0.7).
+ */
+export function objectParameters(properties = {}) {
+  return { type: 'object', properties }
+}
+
 export const stringOutput = {
   schema: { type: 'string' },
   render: (_args, value) => [{ type: 'text', text: String(value) }],

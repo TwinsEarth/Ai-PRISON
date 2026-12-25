@@ -2,6 +2,36 @@
 
 All notable changes to `@twinsearth/ai-prison-dsh-plugin` are recorded here.
 
+## [2.0.8] — 2026-12-25
+
+### Fixed — plain tool definitions carry real JSON Schema parameters
+
+- `ctx.tools.register(definition)` forwards `parameters` to the model API
+  untouched; only `defineTool()` compiles the implicit property-map DSL into a
+  schema. 2.0.7 put the bare property map into `parameters`, so `format` stood
+  at the schema root where the provider expects a string keyword and rejected
+  the whole request: `Invalid schema for function 'ai_prison_versions': at
+  '/format': {"type":"string","enum":["text","json","markdown"],"description":
+  "..."} is not of type "string"` — every session offering the ten tools failed.
+- All ten `ai_prison_*` definitions now wrap their property descriptors in the
+  raw JSON Schema object `{ type: 'object', properties }` through a shared
+  `objectParameters()` helper (`lib/tool-definitions/shared.js`). `format`,
+  `from`, `to`, `audience`, `data_dir`, `confirm` and `source` live under
+  `properties`; tools without options advertise `{ type: 'object', properties: {} }`.
+- The legacy `defineTool` fallback unwraps `{ type: 'object', properties }`
+  back to the property-map DSL before compiling, so both registration paths
+  yield the same schema.
+- Re-checked against `@deepseek-ai/dsh-tools@0.3.0-rc.2`: the 2.0.7 maps fail
+  its `assertSupportedJsonSchema` (8 of 10; the two empty `{}` schemas pass),
+  while the 2.0.8 definitions pass it 10/10, survive `projectToolSchema`, and
+  compile through the real `defineTool` back to an identical schema.
+  `validateJsonSchemaValue` accepts `{ format: 'json' }` and reports
+  `"format" must be one of ["text","json","markdown"]` for `{ format: 'xml' }`.
+- `test/tools-schema.test.mjs` pins the contract: every registered `parameters`
+  is an object-rooted JSON Schema whose root keys are JSON Schema keywords, and
+  `ai_prison_versions` keeps `format` inside `properties`.
+- Plugin-only release: the bundled CLI stays `aiprison 2.0.3`.
+
 ## [2.0.7] — 2026-12-15
 
 ### Changed — full support for DSH 0.3.0-rc.2

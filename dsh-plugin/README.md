@@ -173,7 +173,9 @@ binary built from `cmd/aiprison`.
 ## Supply chain
 
 Tool registration uses the official `ctx.tools.register(plainDefinition)` seam
-(`defineTool` remains only as a legacy fallback), and release artifacts get a
+with raw JSON Schema parameters (`{ type: 'object', properties }`); `defineTool`
+remains only as a legacy fallback and unwraps the same structure back to the
+property-map DSL. Release artifacts get a
 GitHub artifact attestation. Code signing (Windows Authenticode, macOS
 notarization, Linux detached signatures) needs a certificate/upstream decision;
 see [docs/SUPPLY-CHAIN.md](docs/SUPPLY-CHAIN.md) for the concrete options and

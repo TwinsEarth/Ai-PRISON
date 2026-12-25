@@ -1,4 +1,4 @@
-import { toolResult } from './shared.js'
+import { objectParameters, toolResult } from './shared.js'
 
 /** Read-only: version visibility matrix via the bundled CLI. */
 export function buildVersionsTool(kit) {
@@ -7,7 +7,7 @@ export function buildVersionsTool(kit) {
     name: 'ai_prison_versions',
     description:
       'Version visibility for AI Prison: what every release changed and which audience can perceive it (user, ops, dev). Read-only and offline — the release history is compiled into the CLI, so no ledger, data directory or network is touched. Use format=markdown for a report, format=json for exact numbers, and from/to/audience to narrow the matrix.',
-    parameters: {
+    parameters: objectParameters({
       format: {
         type: 'string',
         enum: ['text', 'json', 'markdown'],
@@ -26,7 +26,7 @@ export function buildVersionsTool(kit) {
         enum: ['all', 'user', 'ops', 'dev'],
         description: 'Only report changes visible to this audience. Default: all.',
       },
-    },
+    }),
     output: kit.stringOutput,
     async execute(args, exec) {
       const cliArgs = ['--format', versionsFormat(args)]

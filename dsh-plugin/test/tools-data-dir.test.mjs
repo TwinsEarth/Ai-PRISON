@@ -33,7 +33,7 @@ test('agent tools reject a data_dir outside the shared whitelist', async () => {
   const byName = Object.fromEntries(definitions.map((definition) => [definition.name, definition]))
   assert.ok(byName.ai_prison_status)
   assert.ok(byName.ai_prison_demo)
-  assert.deepEqual(byName.ai_prison_levels.parameters, {}, 'levels must not advertise an unused data_dir')
+  assert.deepEqual(byName.ai_prison_levels.parameters, { type: 'object', properties: {} }, 'levels must not advertise an unused data_dir')
 
   for (const name of ['ai_prison_status', 'ai_prison_demo', 'ai_prison_inspect', 'ai_prison_verify', 'ai_prison_repair_tail', 'ai_prison_watchdog_bridge']) {
     const result = JSON.parse(await byName[name].execute({ data_dir: '/etc' }, { agent: { id: 'a' } }))
@@ -49,9 +49,10 @@ test('the versions tool is read-only and advertises no data_dir', async () => {
   assert.equal(names.length, 10, `registered ${names.join(', ')}`)
   assert.ok(names.includes('ai_prison_versions'))
   const versions = definitions.find((definition) => definition.name === 'ai_prison_versions')
-  assert.deepEqual(Object.keys(versions.parameters).sort(), ['audience', 'format', 'from', 'to'])
-  assert.ok(!('data_dir' in versions.parameters), 'versions must not advertise a data_dir')
-  assert.ok(!('confirm' in versions.parameters), 'versions never writes, so it needs no confirmation')
+  assert.equal(versions.parameters.type, 'object')
+  assert.deepEqual(Object.keys(versions.parameters.properties).sort(), ['audience', 'format', 'from', 'to'])
+  assert.ok(!('data_dir' in versions.parameters.properties), 'versions must not advertise a data_dir')
+  assert.ok(!('confirm' in versions.parameters.properties), 'versions never writes, so it needs no confirmation')
   assert.match(versions.description, /Read-only/)
 })
 

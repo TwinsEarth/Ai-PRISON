@@ -1,5 +1,5 @@
 import { formatBytes } from '../watchdog-policy.js'
-import { toolResult } from './shared.js'
+import { objectParameters, toolResult } from './shared.js'
 
 /** Read-only: the live watchdog snapshot, with bytes formatted for the agent. */
 export function buildWatchdogStatusTool(kit, { watchdogSnapshot }) {
@@ -7,7 +7,7 @@ export function buildWatchdogStatusTool(kit, { watchdogSnapshot }) {
     name: 'ai_prison_watchdog_status',
     description:
       'Read the AI Prison watchdog snapshot (P1 enforce mode): heap waterline (warn 3 GB / pause 3.9 GB / freeze 5 GB on a 6 GB host), per-plugin hot-operation counts and heap estimates, the plugin prison with quarantined targets and release state, the memory Top5, dry-run crash escalation plans (L1-L3) and recent incidents. Enforcement auto-closes a plugin after more than five hot operations in one run; the tool itself never changes a plugin.',
-    parameters: {},
+    parameters: objectParameters({}),
     output: kit.stringOutput,
     async execute() {
       const snapshot = watchdogSnapshot()

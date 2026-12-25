@@ -120,6 +120,26 @@ async function invoke({ ctx, config, exec, subcommand, args = [], dataDir: expli
 
 
 /**
+ * `defineTool()` takes the implicit property-map DSL, while a plain
+ * ToolDefinition carries raw JSON Schema (`{ type: 'object', properties }`).
+ * Unwrap our object-rooted parameters before handing the definition to
+ * defineTool, so the fallback path still compiles the same parameter specs.
+ */
+function defineToolOptions(definition) {
+  const parameters = definition && definition.parameters
+  if (
+    parameters &&
+    typeof parameters === 'object' &&
+    parameters.type === 'object' &&
+    parameters.properties &&
+    typeof parameters.properties === 'object'
+  ) {
+    return { ...definition, parameters: parameters.properties }
+  }
+  return definition
+}
+
+/**
  * Register one tool definition.
  *
  * The official Host API is `ctx.tools.register(definition)` and accepts a plain
@@ -133,7 +153,7 @@ export function registerToolDefinition(tools, definition, { defineTool } = {}) {
     return 'plain'
   } catch (error) {
     if (typeof defineTool !== 'function') throw error
-    tools.register(defineTool(definition))
+    tools.register(defineTool(defineToolOptions(definition)))
     return 'fallback'
   }
 }

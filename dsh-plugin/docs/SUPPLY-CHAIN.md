@@ -12,15 +12,20 @@ register(definition: ToolDefinition, options?: ToolRegistrationOptions): () => v
 ```
 
 `ToolDefinition` is a plain object: `name`, `description`, `parameters`,
-`output` and `execute`. `defineTool` from `@deepseek-ai/dsh-tools` is not part of
-the required seam.
+`output` and `execute`. `parameters` is raw JSON Schema
+(`{ type: 'object', properties }`): `ctx.tools.register` forwards it to the
+model API untouched, and only `defineTool` compiles the implicit property-map
+DSL — a bare property map such as 2.0.7's puts `format` at the schema root and
+the provider rejects the tool. `defineTool` from `@deepseek-ai/dsh-tools` is not
+part of the required seam.
 
 What the plugin does now:
 
 1. `ctx.inject(['tools'])` → `child.tools.register(plainDefinition)` — official
    path, no package-path guessing.
 2. Only if that throws (older harness build) it falls back to
-   `defineTool(definition)` resolved through `lib/harness.js`.
+   `defineTool(definition)` resolved through `lib/harness.js`, unwrapping
+   `{ type: 'object', properties }` back to the property-map DSL first.
 3. The path-guessing anchors therefore no longer gate tool registration; they
    are a best-effort compatibility fallback and never the primary code path.
 

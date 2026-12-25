@@ -4,6 +4,17 @@ All notable changes to AI Prison are documented in this file. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/), and the
 project follows [semver](https://semver.org/).
 
+## [2.0.8] - 2026-12-25
+
+### Fixed
+- 修复 2.0.7 导致会话失败的工具 schema 错误：`ctx.tools.register(definition)` 会把 `parameters` 原样交给模型 API（只有 `defineTool()` 才会把隐式属性映射 DSL 编译成 JSON Schema）。2.0.7 直接把属性映射当作 `parameters`，于是 `format` 落在 schema 根上（JSON Schema 的 `format` 关键字必须是字符串），provider 报 `Invalid schema for function 'ai_prison_versions': at '/format': {...} is not of type "string"`，携带这十个工具的会话全部失败。
+- 十个 `ai_prison_*` 工具统一经 `objectParameters()`（`lib/tool-definitions/shared.js`）包装为 JSON Schema 对象 `{ type: 'object', properties }`：`format`/`from`/`to`/`audience`/`data_dir`/`confirm`/`source` 都在 `properties` 下，无参数工具为 `{ type: 'object', properties: {} }`。
+- `defineTool` 兼容回退在编译前把 `{ type: 'object', properties }` 还原为属性映射 DSL，两条注册路径产出同一份 schema。
+- 对照 `@deepseek-ai/dsh-tools@0.3.0-rc.2` 复核：2.0.7 的 10 个定义里有 8 个被其 `assertSupportedJsonSchema` 拒绝（两个空 `{}` 通过）；2.0.8 的 10 个定义 10/10 通过，经 `projectToolSchema` 投影后仍合法，并由真实 `defineTool` 编译回同一份 schema。`validateJsonSchemaValue` 对 `{ format: 'json' }` 通过、对 `{ format: 'xml' }` 报 `"format" must be one of ["text","json","markdown"]`。
+- 新增 `test/tools-schema.test.mjs` 锁定契约：每个已注册工具的 `parameters` 都是对象根 JSON Schema，根键只允许 JSON Schema 关键字，`ai_prison_versions` 的 `format` 只能在 `properties` 内。
+- 本次为插件侧发布，捆绑 CLI 仍为 `aiprison 2.0.3`。
+- 根清单、market 索引与 README 同步到 2.0.8。
+
 ## [2.0.7] - 2026-12-15
 
 ### Changed

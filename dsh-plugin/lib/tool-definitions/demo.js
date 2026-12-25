@@ -1,4 +1,4 @@
-import { toolResult } from './shared.js'
+import { objectParameters, toolResult } from './shared.js'
 
 /** Mutating: end-to-end governance demo into the ledger (confirm: true). */
 export function buildDemoTool(kit) {
@@ -7,10 +7,10 @@ export function buildDemoTool(kit) {
     name: 'ai_prison_demo',
     description:
       'Run the end-to-end governance demo (detect → seven-stage adjudication → layered enforcement → audit → appeal/rehabilitation → recovery) and persist its records into the ledger. Writes to the ledger directory; the demo is entirely in-memory simulation, not real isolation or capability removal.',
-    parameters: {
+    parameters: objectParameters({
       data_dir: kit.dataDirParameter,
       confirm: kit.confirmParameter,
-    },
+    }),
     output: kit.stringOutput,
     async execute(args, exec) {
       const guard = guardDataDir(args, exec)

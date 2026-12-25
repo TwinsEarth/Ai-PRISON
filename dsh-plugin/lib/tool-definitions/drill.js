@@ -1,4 +1,4 @@
-import { toolResult } from './shared.js'
+import { objectParameters, toolResult } from './shared.js'
 
 /** Mutating: v1.0.0 recovery drill into the ledger (confirm: true). */
 export function buildDrillTool(kit) {
@@ -7,10 +7,10 @@ export function buildDrillTool(kit) {
     name: 'ai_prison_drill',
     description:
       'Run the v1.0.0 recovery drill: walk the reversibility matrix and report PASS/FAIL per assertion plus the overall verdict. Persists drill events into the ledger; all backends stay simulated.',
-    parameters: {
+    parameters: objectParameters({
       data_dir: kit.dataDirParameter,
       confirm: kit.confirmParameter,
-    },
+    }),
     output: kit.stringOutput,
     async execute(args, exec) {
       const guard = guardDataDir(args, exec)

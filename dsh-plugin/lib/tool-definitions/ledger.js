@@ -1,4 +1,4 @@
-import { toolResult } from './shared.js'
+import { objectParameters, toolResult } from './shared.js'
 
 /** Read-only: replay the ledger. */
 export function buildInspectTool(kit) {
@@ -7,9 +7,9 @@ export function buildInspectTool(kit) {
     name: 'ai_prison_inspect',
     description:
       'Read-only replay of the ledger: hash chain, agents, sentences, revocations, execution receipts and sealed snapshots. Changes nothing on disk.',
-    parameters: {
+    parameters: objectParameters({
       data_dir: kit.dataDirParameter,
-    },
+    }),
     output: kit.stringOutput,
     async execute(args, exec) {
       const outcome = await invoke({ ctx, config, exec, subcommand: 'inspect', dataDir: args?.data_dir })
@@ -25,9 +25,9 @@ export function buildVerifyTool(kit) {
     name: 'ai_prison_verify',
     description:
       'Integrity-check the ledger: verify every per-record hash link, print INTEGRITY OK with the record count and exit 0, or locate the tamper/torn tail and exit 1. Read-only.',
-    parameters: {
+    parameters: objectParameters({
       data_dir: kit.dataDirParameter,
-    },
+    }),
     output: kit.stringOutput,
     async execute(args, exec) {
       const outcome = await invoke({ ctx, config, exec, subcommand: 'verify', dataDir: args?.data_dir })
@@ -43,10 +43,10 @@ export function buildRepairTailTool(kit) {
     name: 'ai_prison_repair_tail',
     description:
       'Remove only a genuine torn (incomplete) tail line from the ledger and refuse hard tampering. Mutating: it truncates the damaged tail so later appends stay replayable. Run ai_prison_verify first and inspect the reported reason.',
-    parameters: {
+    parameters: objectParameters({
       data_dir: kit.dataDirParameter,
       confirm: kit.confirmParameter,
-    },
+    }),
     output: kit.stringOutput,
     async execute(args, exec) {
       const guard = guardDataDir(args, exec)

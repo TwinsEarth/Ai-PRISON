@@ -63,3 +63,31 @@ test('a plain registration failure surfaces when no defineTool fallback exists',
   const tools = { register() { throw new Error('boom') } }
   assert.throws(() => registerToolDefinition(tools, { name: 'x' }), /boom/)
 })
+
+test('the defineTool fallback receives the property-map DSL, not the raw JSON Schema', () => {
+  const calls = []
+  const tools = {
+    register(definition) {
+      if (!definition.wrapped) throw new Error('legacy shape')
+      calls.push(definition)
+    },
+  }
+  const properties = { format: { type: 'string', enum: ['text', 'json'] }, limit: { type: 'integer' } }
+  const definition = { name: 'x', parameters: { type: 'object', properties } }
+  const mode = registerToolDefinition(tools, definition, { defineTool: (options) => ({ wrapped: options }) })
+  assert.equal(mode, 'fallback')
+  assert.deepEqual(calls, [{ wrapped: { name: 'x', parameters: properties } }])
+})
+
+test('the defineTool fallback leaves a definition without parameters untouched', () => {
+  const calls = []
+  const tools = {
+    register(definition) {
+      if (!definition.wrapped) throw new Error('legacy shape')
+      calls.push(definition)
+    },
+  }
+  const mode = registerToolDefinition(tools, { name: 'x' }, { defineTool: (options) => ({ wrapped: options }) })
+  assert.equal(mode, 'fallback')
+  assert.deepEqual(calls, [{ wrapped: { name: 'x' } }])
+})
