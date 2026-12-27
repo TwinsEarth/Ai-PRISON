@@ -2,6 +2,39 @@
 
 All notable changes to `@twinsearth/ai-prison-dsh-plugin` are recorded here.
 
+## [2.0.9] — 2026-12-28
+
+### Changed — full support for DSH 0.4.0-rc.1
+
+- `engines.dsh` widens from `>=0.2.2-0 <0.4.0-0` to `>=0.2.0-0 <0.5.0-0`,
+  so every 0.2.x/0.3.x/0.4.x prerelease and release installs (including
+  0.4.0-rc.1), while 0.5.0 prereleases stay refused. 0.4.0-rc.1's
+  `evaluatePluginCompatibility` still checks `engines.dsh` with
+  `semver.satisfies(runtime, range, { includePrerelease: true })`; evaluated
+  with that version's own logic, 0.4.0-rc.1 is compatible. 2.0.8's upper
+  bound `<0.4.0-0` refused it.
+- No runtime code changed. Audited against the 0.4.0-rc.1 packages:
+  `ctx.tools.register` still accepts a plain `ToolDefinition` and still
+  requires `output { schema, render }` (all ten tools carry `stringOutput`);
+  `ctx.inject(['connection'])` + `child.effect(() => child.connection.fetch
+  .register(...))` matches how 0.4.0-rc.1's own `plugin-manager` registers
+  routes; `pluginManager.listBundles/setBundleEnabled/removeBundle`,
+  `tools.guard` and the `plugin-manager/operation` event are still present;
+  the client still registers into `sidebar.panellist` and `main` through
+  `ctx.slots.inject` / `ctx.slots.register` and registers locale dictionaries
+  through `ctx.locale.register/bind`, the same way the 0.4.0-rc.1 `ui-sidebar`
+  and `ui-layout` packages do (`sidebar.panellist` and `main` both exist).
+  `ctx.on` is called with two arguments only, so the 0.4.0 EventOptions
+  object change does not apply, and the removed
+  `@deepseek-ai/dsh-agent-tool-presentation` package is not used anywhere.
+- All ten tool definitions pass `@deepseek-ai/dsh-tools@0.4.0-rc.1`'s real
+  `assertSupportedJsonSchema`, `projectToolSchema`, `validateJsonSchemaValue`
+  and `defineTool` fallback checks; the manifest is evaluated with that
+  version's own `evaluatePluginCompatibility`.
+- Plugin-side release only: the bundled CLI remains `aiprison 2.0.3`.
+- Root manifest, market index (`publishTimestamp` 2026-12-28T00:00:00Z) and
+  READMEs are synced to 2.0.9.
+
 ## [2.0.8] — 2026-12-25
 
 ### Fixed — plain tool definitions carry real JSON Schema parameters

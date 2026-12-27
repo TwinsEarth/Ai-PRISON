@@ -1,6 +1,6 @@
 # AI Prison · AI 监狱
 
-[![awesome · DSH plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com/p/TwinsEarth/Ai-PRISON--dsh-plugin/) [![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.3_%3C0.3.0--0_%7C%7C_%3E%3D0.2.3--alpha.1_%3C0.3.0--0-2b2620)](https://github.com/TwinsEarth/Ai-PRISON/blob/main/dsh-plugin/package.json)
+[![awesome · DSH plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com/p/TwinsEarth/Ai-PRISON--dsh-plugin/) [![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.0--0_%3C0.5.0--0-2b2620)](https://github.com/TwinsEarth/Ai-PRISON/blob/main/dsh-plugin/package.json)
 
 本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
 
@@ -193,25 +193,30 @@ go run ./cmd/aiprison drill
 go run ./examples/basic
 ```
 
-Current releases: DSH plugin **2.0.8** (tag `dsh-plugin-v2.0.8`, npm
-`@twinsearth/ai-prison-dsh-plugin`), the tool-schema fix for 2.0.7: plain
+Current releases: DSH plugin **2.0.9** (tag `dsh-plugin-v2.0.9`, npm
+`@twinsearth/ai-prison-dsh-plugin`), the DSH 0.4.0-rc.1 compatibility release:
+`engines.dsh` is widened to `>=0.2.0-0 <0.5.0-0`, so the whole 0.2/0.3/0.4
+lines install (2.0.8 stopped at `<0.4.0-0` and was refused by 0.4.0-rc.1),
+while 0.5.0 prereleases stay refused. No runtime code changed: the tool
+registry, connection fetch routes, plugin-manager watchdog hooks and client
+slot/locale registrations were audited against the 0.4.0-rc.1 packages, and
+the ten tools pass the real `@deepseek-ai/dsh-tools@0.4.0-rc.1` validators.
+2.0.8 remains the tool-schema fix for 2.0.7: plain
 `ctx.tools.register(definition)` sends `parameters` to the model API untouched,
 so 2.0.7's bare property maps put `format` at the schema root and the provider
 rejected `ai_prison_versions` ("at '/format' ... is not of type \"string\""),
-failing the session. All ten tools now register `{ type: 'object', properties }`
-and the `defineTool` fallback unwraps it back to the property-map DSL. The rest
-of 2.0.7 stands: `engines.dsh` is `>=0.2.2-0 <0.4.0-0`, so the whole 0.3.0
-line installs (2.0.6 stopped at `<0.3.0-0` and was refused), tool calls take the
-session directory from `exec.agent.session` first, and the panel is unchanged
-from 2.0.5 — four-line header with the lead sentence in bold red, the three
-counters stacked above the version badge and refresh button, and the per-release
-change list folded by default. The bundled CLI stays
-**v2.0.3** (tag `v2.0.3`); 2.0.3 fixed the macOS/Linux CLI arriving as mode 0644
-— npm tarballs are packed on Windows — which made `spawn` fail with EACCES and
-the panel report "CLI 尚未响应" instead of data. 2.0.2 carries the three counters
-(online / active 7d / installs) and the 399-minute lease. The standalone
-`@twinsearth/aiprison` npm package ships the 2.0.3 CLI line; the DSH plugin
-remains the recommended channel.
+failing the session; all ten tools now register `{ type: 'object', properties }`
+and the `defineTool` fallback unwraps it back to the property-map DSL. Tool
+calls take the session directory from `exec.agent.session` first, and the
+panel is unchanged from 2.0.5 — four-line header with the lead sentence in
+bold red, the three counters stacked above the version badge and refresh
+button, and the per-release change list folded by default. The bundled CLI
+stays **v2.0.3** (tag `v2.0.3`); 2.0.3 fixed the macOS/Linux CLI arriving as
+mode 0644 — npm tarballs are packed on Windows — which made `spawn` fail with
+EACCES and the panel report "CLI 尚未响应" instead of data. 2.0.2 carries the
+three counters (online / active 7d / installs) and the 399-minute lease. The
+standalone `@twinsearth/aiprison` npm package ships the 2.0.3 CLI line; the
+DSH plugin remains the recommended channel.
 
 ## Roadmap & status
 

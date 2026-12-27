@@ -4,6 +4,15 @@ All notable changes to AI Prison are documented in this file. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/), and the
 project follows [semver](https://semver.org/).
 
+## [2.0.9] - 2026-12-28
+
+### Changed
+- 全面适配 DSH 0.4.0-rc.1：`engines.dsh` 从 `>=0.2.2-0 <0.4.0-0` 放宽为 `>=0.2.0-0 <0.5.0-0`，覆盖 0.2.0 起至 0.4.x 全线的 alpha/beta/rc（含 0.4.0-rc.1），0.5.0 预发布仍被拒。0.4.0-rc.1 的 `evaluatePluginCompatibility` 仍按 `engines.dsh` + `semver.satisfies(runtime, range, { includePrerelease: true })` 判定，用该版本判定逻辑实测 0.4.0-rc.1 为兼容；2.0.8 的上界 `<0.4.0-0` 会把 0.4.0-rc.1 判为不兼容。
+- 无运行时代码改动：对照 0.4.0-rc.1 的源码包复核，插件用到的接口全部保留 —— `ctx.tools.register` 仍接受普通 `ToolDefinition` 且仍要求 `output { schema, render }`（十个工具均带 `stringOutput`）；`ctx.inject(['connection'])` + `child.effect(() => child.connection.fetch.register(...))` 与 0.4.0-rc.1 自身 `plugin-manager` 的路由写法一致；`pluginManager.listBundles/setBundleEnabled/removeBundle`、`tools.guard` 和 `plugin-manager/operation` 事件仍存在；客户端 `ctx.slots.inject('sidebar.panellist' | 'main')`、`ctx.slots.register`、`ctx.locale.register/bind` 与 0.4.0-rc.1 内置 `ui-sidebar`/`ui-layout` 的写法一致，且 `sidebar.panellist` 与 `main` 插槽均存在；`ctx.on` 只传两个参数，不受 0.4.0 事件选项改为 EventOptions 对象的影响；未使用被移除的 `@deepseek-ai/dsh-agent-tool-presentation`。
+- 十个工具定义全部通过 `@deepseek-ai/dsh-tools@0.4.0-rc.1` 的真实 `assertSupportedJsonSchema`、`projectToolSchema`、`validateJsonSchemaValue` 与 `defineTool` 回退校验；清单用 0.4.0-rc.1 自带的 `evaluatePluginCompatibility` 求值。
+- 本次为插件侧发布，捆绑 CLI 仍为 `aiprison 2.0.3`。
+- 根清单、market 索引（`publishTimestamp` 取 2026-12-28T00:00:00Z）与 README 同步到 2.0.9。
+
 ## [2.0.8] - 2026-12-25
 
 ### Fixed
