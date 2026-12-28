@@ -1,9 +1,9 @@
 name: DSH Plugin Release
 
 # Release the DSH bundle shipped in dsh-plugin/. A tag push builds the six
-# platform CLIs, runs the tests and the release gate, packs the npm tarball and
-# publishes the GitHub Release assets. npm publishing stays a maintainer step
-# because the account requires interactive 2FA approval.
+# platform CLIs, runs the tests and the release gate, packs the npm tarball,
+# publishes the GitHub Release assets and publishes the tarball to npm with
+# OIDC trusted publishing (no long-lived npm token).
 on:
   push:
     tags: ['dsh-plugin-v*']
@@ -268,4 +268,4 @@ jobs:
           version="${TAG#dsh-plugin-v}"
           tgz="dist/twinsearth-ai-prison-dsh-plugin-${version}.tgz"
           test -s "$tgz"
-          npm publish "$tgz" --access public
+          npm publish "./$tgz" --access public
