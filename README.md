@@ -193,14 +193,15 @@ go run ./cmd/aiprison drill
 go run ./examples/basic
 ```
 
-Current releases: DSH plugin **2.0.9** (tag `dsh-plugin-v2.0.9`, npm
-`@twinsearth/ai-prison-dsh-plugin`), the DSH 0.4.0-rc.1 compatibility release:
-`engines.dsh` is widened to `>=0.2.0-0 <0.5.0-0`, so the whole 0.2/0.3/0.4
-lines install (2.0.8 stopped at `<0.4.0-0` and was refused by 0.4.0-rc.1),
-while 0.5.0 prereleases stay refused. No runtime code changed: the tool
-registry, connection fetch routes, plugin-manager watchdog hooks and client
-slot/locale registrations were audited against the 0.4.0-rc.1 packages, and
-the ten tools pass the real `@deepseek-ai/dsh-tools@0.4.0-rc.1` validators.
+Current releases: DSH plugin **2.1.0** (tag `dsh-plugin-v2.1.0`, npm
+`@twinsearth/ai-prison-dsh-plugin`), the CI trusted-publishing release:
+`dsh-plugin-release.yml` now publishes the CI-built tarball to npm through
+GitHub Actions OIDC (`id-token: write`, Node 24, npm `>=11.5.1`, no long-lived
+token), validating npm's trusted-publisher configuration and attaching
+provenance automatically. No runtime code changed; `engines.dsh` stays
+`>=0.2.0-0 <0.5.0-0` (the 2.0.9 DSH 0.4.0-rc.1 compatibility range, covering
+the whole 0.2/0.3/0.4 lines while 0.5.0 prereleases stay refused), and the ten
+tools still pass the real `@deepseek-ai/dsh-tools@0.4.0-rc.1` validators.
 2.0.8 remains the tool-schema fix for 2.0.7: plain
 `ctx.tools.register(definition)` sends `parameters` to the model API untouched,
 so 2.0.7's bare property maps put `format` at the schema root and the provider

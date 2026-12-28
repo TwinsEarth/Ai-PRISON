@@ -4,6 +4,12 @@ All notable changes to AI Prison are documented in this file. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/), and the
 project follows [semver](https://semver.org/).
 
+## [2.1.0] - 2026-12-28
+
+### Changed
+- 发布流程接入 npm 受信任发布（Trusted Publishing / OIDC）：`.github/workflows/dsh-plugin-release.yml` 的 `release` job 增加 `id-token: write`，在 GitHub 托管 runner 上用 Node 24 + npm `>=11.5.1` 直接执行 `npm publish dist/twinsearth-ai-prison-dsh-plugin-${version}.tgz --access public`，不再依赖长期 npm token；首次通过该 workflow 发布新版本时同时验证 npm 受信任发布配置，之后每次发布自动生成 provenance。
+- 无运行时代码改动：根清单、market 索引（`publishTimestamp` 保持 2026-12-28T00:00:00Z）与 README 同步到 2.1.0；`engines.dsh` 保持 `>=0.2.0-0 <0.5.0-0`，捆绑 CLI 仍为 `aiprison 2.0.3`。
+
 ## [2.0.9] - 2026-12-28
 
 ### Changed

@@ -2,6 +2,21 @@
 
 All notable changes to `@twinsearth/ai-prison-dsh-plugin` are recorded here.
 
+## [2.1.0] — 2026-12-28
+
+### Changed — npm trusted publishing in CI
+
+- `.github/workflows/dsh-plugin-release.yml` now publishes the CI-built tarball
+  to npm through GitHub Actions OIDC trusted publishing: the `release` job has
+  `id-token: write` and runs on a GitHub-hosted runner with Node 24, npm
+  `>=11.5.1`, `registry-url: https://registry.npmjs.org` and
+  `npm publish dist/twinsearth-ai-prison-dsh-plugin-${version}.tgz --access public`.
+  No long-lived npm token is used, and npm automatically attaches provenance
+  attestations.
+- No runtime code changed. Root manifest, market index (`publishTimestamp`
+  2026-12-28T00:00:00Z) and READMEs are synced to 2.1.0; `engines.dsh` stays
+  `>=0.2.0-0 <0.5.0-0` and the bundled CLI remains `aiprison 2.0.3`.
+
 ## [2.0.9] — 2026-12-28
 
 ### Changed — full support for DSH 0.4.0-rc.1
